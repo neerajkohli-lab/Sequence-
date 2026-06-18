@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbToolbox Pro — by Neeraj Kohli</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5F9;--bg2:#E8EDF5;--sur:#FFF;--sur2:#F7FAFD;
+  --bdr:#D0D8E8;--bdr2:#B0BDD0;--txt:#1A2332;--txt2:#4A5568;--txt3:#8898AA;
+  --teal:#0B7B65;--tealL:#E3F5F1;--tealM:#3DADA0;
+  --sky:#1560A8;--skyL:#E8F2FC;
+  --pur:#5B3FC0;--purL:#EEE9FC;
+  --gold:#9A6E0A;--goldL:#FDF3DC;
+  --rose:#B83030;--roseL:#FCEAEA;
+  --grn:#1E6A42;--grnL:#E5F5EC;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+  --sh:0 1px 3px rgba(0,0,0,0.08),0 3px 12px rgba(0,0,0,0.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);font-size:13px;line-height:1.6}
+
+/* TOPBAR */
+.topbar{background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 1rem;gap:10px;height:50px;flex-shrink:0}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0B7B65,#1560A8);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
+.logo-text{font-size:15px;font-weight:700;color:var(--txt)}
+.logo-pro{font-size:9px;font-weight:700;color:var(--teal);background:var(--tealL);padding:1px 5px;border-radius:3px;vertical-align:middle;margin-left:2px}
+.logo-by{font-size:11px;color:var(--txt3);border-left:1px solid var(--bdr);padding-left:10px;margin-left:4px;white-space:nowrap}
+.nav-tabs{display:flex;gap:1px;overflow-x:auto;flex:1}
+.nav-tabs::-webkit-scrollbar{display:none}
+.ntab{padding:0 10px;height:34px;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--txt2);cursor:pointer;border-radius:6px;border:none;background:none;font-family:var(--sans);white-space:nowrap;transition:all .13s}
+.ntab:hover{background:var(--bg2);color:var(--txt)}
+.ntab.on{background:var(--tealL);color:var(--teal);font-weight:600}
+.topright{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.spill{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--teal);background:var(--tealL);border:1px solid #A8D8CF;border-radius:20px;padding:3px 10px}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.tbtn{padding:5px 12px;border:1px solid var(--bdr);border-radius:6px;background:var(--sur);color:var(--txt2);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all .12s}
+.tbtn:hover{border-color:var(--bdr2);color:var(--txt)}
+
+/* LAYOUT */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.body-row{display:flex;flex:1;min-height:0}
+.sidebar{width:272px;min-width:272px;background:var(--sur);border-right:1px solid var(--bdr);overflow-y:visible;padding:12px;display:flex;flex-direction:column;gap:0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+.content{flex:1;overflow-y:visible;padding:1.1rem}
+.content::-webkit-scrollbar{width:5px}
+.content::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px}
+
+/* PANELS */
+.panel{display:none}.panel.on{display:block}
+
+/* SESSION PICKER */
+.session-card{background:linear-gradient(135deg,var(--tealL),var(--skyL));border:1px solid #A8D8CF;border-radius:10px;padding:14px;margin-bottom:12px}
+.session-title{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:2px}
+.session-sub{font-size:9px;color:var(--txt2);margin-bottom:10px}
+.mode-btn{width:100%;padding:8px 12px;border:2px solid var(--bdr);border-radius:8px;background:#fff;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--txt);text-align:left;display:block;margin-bottom:6px;transition:all .15s}
+.mode-btn:hover{border-color:var(--tealM);background:var(--tealL)}
+.mode-btn.active{border-color:var(--teal);background:var(--tealL);color:var(--teal)}
+.mode-active-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #A8D8CF}
+.mode-active-lbl{font-size:11px;font-weight:600;color:var(--teal)}
+.mode-change-btn{font-size:10px;background:none;border:none;color:var(--teal);cursor:pointer;font-weight:700;font-family:var(--sans);text-decoration:underline}
+
+/* SIDEBAR ELEMENTS */
+.slbl{font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--txt3);display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.seq-card{background:var(--bg);border:1px solid var(--bdr);border-radius:9px;padding:9px;margin-bottom:7px}
+.seq-card-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.ch-chip{font-size:9px;font-weight:700;letter-spacing:.05em;padding:2px 7px;border-radius:4px;flex-shrink:0}
+.ch-chip.VH{background:var(--purL);color:var(--pur)}
+.ch-chip.VL{background:var(--skyL);color:var(--sky)}
+.sname-inp{flex:1;background:transparent;border:none;font-size:11px;font-weight:600;color:var(--txt);font-family:var(--sans);outline:none;min-width:0}
+.sname-inp::placeholder{color:var(--txt3)}
+.del-btn{width:20px;height:20px;border:none;background:var(--roseL);color:var(--rose);border-radius:4px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.seq-ta{width:100%;font-family:var(--mono);font-size:10px;background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:7px;color:var(--txt);resize:vertical;min-height:56px;max-height:100px;line-height:1.5;transition:border .15s}
+.seq-ta:focus{outline:none;border-color:var(--teal)}
+.seq-ta::placeholder{color:var(--txt3)}
+.seq-meta-row{display:flex;gap:5px;margin-top:5px}
+.seq-tag{font-size:9px;padding:1px 6px;border-radius:3px;background:var(--bg2);color:var(--txt3);font-family:var(--mono)}
+.add-row{display:flex;gap:6px;margin-bottom:6px}
+.add-btn-half{flex:1;padding:7px;border:1px dashed var(--bdr2);background:transparent;color:var(--txt3);border-radius:7px;cursor:pointer;font-size:11px;font-family:var(--sans);transition:all .13s;display:flex;align-items:center;justify-content:center;gap:5px}
+.add-btn-half:hover{border-color:var(--teal);color:var(--teal);background:var(--tealL)}
+.upload-zone{border:2px dashed var(--bdr2);border-radius:9px;padding:14px 10px;text-align:center;cursor:pointer;background:var(--bg);transition:all .18s}
+.upload-zone:hover{border-color:var(--teal);background:var(--tealL)}
+.run-btn{width:100%;padding:10px;border:none;border-radius:7px;background:linear-gradient(135deg,var(--teal),var(--sky));color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans);box-shadow:0 3px 12px rgba(11,123,101,0.22);transition:all .15s;margin-top:8px}
+.run-btn:hover{box-shadow:0 5px 18px rgba(11,123,101,0.35);transform:translateY(-1px)}
+.run-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* CARDS */
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.card-hd{display:flex;align-items:center;gap:9px;margin-bottom:.9rem;padding-bottom:.7rem;border-bottom:1px solid var(--bdr)}
+.card-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.card-title{font-size:13px;font-weight:600;color:var(--txt);flex:1}
+.card-sub{font-size:11px;color:var(--txt3)}
+
+/* METRICS */
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-bottom:1rem}
+.mcard{background:var(--sur);border:1px solid var(--bdr);border-radius:9px;padding:10px 12px;position:relative;overflow:hidden}
+.mcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.mcard.mt::after{background:linear-gradient(90deg,var(--teal),var(--tealM))}
+.mcard.ms::after{background:linear-gradient(90deg,var(--sky),#4DA6E0)}
+.mcard.mr::after{background:linear-gradient(90deg,var(--rose),#D96060)}
+.mcard.mg::after{background:linear-gradient(90deg,var(--gold),#D4A030)}
+.mcard.mp::after{background:linear-gradient(90deg,var(--pur),#8B70D8)}
+.mlbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:3px}
+.mval{font-size:20px;font-weight:700;color:var(--txt);line-height:1.15}
+.munit{font-size:11px;font-weight:400;color:var(--txt2)}
+.msub{font-size:10px;color:var(--txt3);margin-top:1px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{text-align:left;padding:6px 9px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--bdr);background:var(--bg2);white-space:nowrap}
+.tbl td{padding:7px 9px;border-bottom:1px solid var(--bg2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--bdr);border-radius:8px;background:var(--sur)}
+
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.bdg.high{background:var(--roseL);color:var(--rose)}
+.bdg.medium{background:var(--goldL);color:var(--gold)}
+.bdg.low{background:var(--tealL);color:var(--teal)}
+.bdg.human{background:var(--tealL);color:var(--teal)}
+.bdg.mouse{background:var(--goldL);color:var(--gold)}
+.bdg.unknown{background:var(--bg2);color:var(--txt3)}
+
+/* CDR */
+.seq-view{font-family:var(--mono);font-size:11px;line-height:1.9;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:10px 12px;overflow-x:auto;word-break:break-all;white-space:pre-wrap}
+.aa{display:inline-block;width:15px;text-align:center;border-radius:2px;font-family:var(--mono);font-size:11px;font-weight:500;cursor:default;transition:transform .1s}
+.aa:hover{transform:scale(1.5);z-index:10;position:relative}
+.aa.fr{color:var(--txt3)}
+.aa.H1{background:#EDE9FE;color:#5B21B6}
+.aa.H2{background:#D1FAE5;color:#065F46}
+.aa.H3{background:#FEF3C7;color:#92400E}
+.aa.L1{background:#DBEAFE;color:#1E40AF}
+.aa.L2{background:#FEE2E2;color:#991B1B}
+.aa.L3{background:#F5F3FF;color:#5B21B6}
+.cdr-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cdr-chip{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.cdr-chip.H1{background:#EDE9FE;color:#5B21B6;border:1px solid #C4B5FD}
+.cdr-chip.H2{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
+.cdr-chip.H3{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}
+.cdr-chip.L1{background:#DBEAFE;color:#1E40AF;border:1px solid #93C5FD}
+.cdr-chip.L2{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
+.cdr-chip.L3{background:#F5F3FF;color:#5B21B6;border:1px solid #C4B5FD}
+.scheme-sw{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:3px}
+.sw-tab{padding:4px 9px;font-size:11px;font-weight:600;color:var(--txt2);cursor:pointer;border-radius:5px;transition:all .13s;user-select:none}
+.sw-tab.on{background:var(--sur);color:var(--teal);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.barw{height:5px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.bar{height:100%;border-radius:99px}
+.bar.teal{background:linear-gradient(90deg,var(--teal),var(--tealM))}
+.bar.sky{background:linear-gradient(90deg,var(--sky),#4DA6E0)}
+.bar.pur{background:linear-gradient(90deg,var(--pur),#8B70D8)}
+.bar.rose{background:linear-gradient(90deg,var(--rose),#D96060)}
+.bar.gold{background:linear-gradient(90deg,var(--gold),#D4A030)}
+.aln-wrap{font-family:var(--mono);font-size:10.5px;line-height:1.9;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:9px 11px;overflow-x:auto;white-space:nowrap;margin-bottom:6px}
+.aln-lbl{display:inline-block;min-width:75px;font-size:9px;font-weight:700;color:var(--txt3);text-transform:uppercase;border-right:1px solid var(--bdr);padding-right:8px;margin-right:8px}
+.mc{color:var(--teal);font-weight:600}.mx{color:var(--rose)}
+.gl-wrap{overflow-x:auto;border:1px solid var(--bdr);border-radius:8px;background:var(--sur)}
+.gl-row{display:flex;align-items:center;border-bottom:1px solid var(--bg2);min-width:max-content}
+.gl-row:last-child{border-bottom:none}
+.gl-name{min-width:130px;padding:4px 9px;font-size:10px;font-weight:600;color:var(--txt2);font-family:var(--mono);flex-shrink:0;border-right:1px solid var(--bdr);background:var(--bg2);position:sticky;left:0;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-name.qry{color:var(--teal);background:var(--tealL);font-weight:700}
+.gl-name.hdr{color:var(--txt3);font-size:8px}
+.gl-aa{width:17px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:600}
+.gl-aa.same{color:var(--txt3)}.gl-aa.diff{background:var(--roseL);color:var(--rose);border-radius:2px}.gl-aa.dash{color:var(--bdr2)}
+.msa-wrap{overflow:auto;max-height:400px;border:1px solid var(--bdr);border-radius:8px;background:var(--sur)}
+.msa-row{display:flex;align-items:center;border-bottom:1px solid var(--bg2);min-width:max-content}
+.msa-name{min-width:120px;font-size:9.5px;font-family:var(--mono);color:var(--txt2);padding:2px 8px;border-right:1px solid var(--bdr);background:var(--bg2);flex-shrink:0;position:sticky;left:0;z-index:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msa-aa{width:13px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:600}
+.num-wrap{overflow-x:auto;border:1px solid var(--bdr);border-radius:8px;background:var(--sur);margin-bottom:12px}
+.num-row{display:flex;align-items:center;border-bottom:1px solid var(--bg2);min-width:max-content}
+.num-row:last-child{border-bottom:none}
+.num-name{min-width:140px;padding:4px 9px;font-size:10px;font-weight:600;font-family:var(--mono);flex-shrink:0;border-right:1px solid var(--bdr);background:var(--bg2);position:sticky;left:0;z-index:2;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num-name.seqname{background:var(--sur);color:var(--txt)}
+.num-name.hdr{color:var(--txt3);font-size:8px}
+.tab-row{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--bdr);border-radius:7px;padding:3px;margin-bottom:1rem}
+.tr-tab{flex:1;padding:5px 8px;text-align:center;font-size:11px;font-weight:500;color:var(--txt2);cursor:pointer;border-radius:5px;transition:all .13s}
+.tr-tab.on{background:var(--sur);color:var(--txt);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+.ibox{padding:9px 12px;border-radius:7px;font-size:11px;margin-bottom:10px}
+.ibox.teal{background:var(--tealL);border-left:3px solid var(--teal);color:var(--teal)}
+.ibox.rose{background:var(--roseL);border-left:3px solid var(--rose);color:var(--rose)}
+.ibox.gold{background:var(--goldL);border-left:3px solid var(--gold);color:var(--gold)}
+.ibox.sky{background:var(--skyL);border-left:3px solid var(--sky);color:var(--sky)}
+.empty{text-align:center;padding:2.5rem 1.5rem;color:var(--txt3)}
+.empty-ico{font-size:2.2rem;margin-bottom:.6rem;opacity:.55}
+.empty-title{font-size:14px;font-weight:600;color:var(--txt2);margin-bottom:3px}
+.empty-sub{font-size:11px}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--bdr2);border-top-color:var(--teal);border-radius:50%;animation:sp .6s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.notif{position:fixed;bottom:1.2rem;right:1.2rem;background:var(--sur);border:1px solid var(--bdr);border-radius:9px;padding:9px 14px;font-size:12px;font-weight:600;color:var(--txt);z-index:9999;opacity:0;transform:translateY(8px);transition:all .22s;pointer-events:none;box-shadow:var(--sh)}
+.notif.show{opacity:1;transform:translateY(0)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:860px){.two-col{grid-template-columns:1fr}}
+.cf-btn{padding:4px 10px;border:1px solid var(--bdr);border-radius:5px;background:var(--sur);color:var(--txt2);font-size:10px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all .12px}
+.cf-btn:hover{border-color:var(--bdr2);color:var(--txt)}
+.cf-btn.on{border-color:var(--teal);color:var(--teal);background:var(--tealL)}
+select{padding:5px 9px;border:1px solid var(--bdr);border-radius:6px;background:var(--sur);color:var(--txt);font-size:11px;font-family:var(--sans);cursor:pointer}
+select:focus{outline:none;border-color:var(--teal)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all .13s}
+.btn-p{background:var(--teal);color:#fff}.btn-p:hover{background:#0A6855}
+.btn-g{background:var(--sur);border:1px solid var(--bdr);color:var(--txt2)}.btn-g:hover{border-color:var(--bdr2);color:var(--txt);background:var(--bg2)}
+.CDR_COLORS_H1{background:#EDE9FE}.CDR_COLORS_H2{background:#D1FAE5}.CDR_COLORS_H3{background:#FEF3C7}
+.CDR_COLORS_L1{background:#DBEAFE}.CDR_COLORS_L2{background:#FEE2E2}.CDR_COLORS_L3{background:#F5F3FF}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-mark">Ab</div>
+  <span class="logo-text">AbToolbox <span class="logo-pro">PRO</span></span>
+  <span class="logo-by">by <strong style="color:var(--txt2)">Neeraj Kohli</strong></span>
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="goPanel('sequences',this)">🗂 Sequences</button>
+    <button class="ntab" onclick="goPanel('cdr',this)">🔬 CDR</button>
+    <button class="ntab" onclick="goPanel('germline',this)">🌱 Germline</button>
+    <button class="ntab" onclick="goPanel('properties',this)">⚗️ Properties</button>
+    <button class="ntab" onclick="goPanel('ptm',this)">⚠️ PTM Risks</button>
+    <button class="ntab" onclick="goPanel('alignment',this)">🔗 Alignment</button>
+    <button class="ntab" onclick="goPanel('cluster',this)">🔵 Cluster</button>
+    <button class="ntab" onclick="goPanel('numbering',this)">🔢 Numbering</button>
+    <button class="ntab" onclick="goPanel('report',this)">📊 Report</button>
+    <button class="ntab" id="homology-tab" style="display:none" onclick="goPanel('homology',this)">🧬 Homology</button>
+  </div>
+  <div class="topright">
+    <div class="spill"><div class="dot-live"></div><span id="seq-count-lbl">0 sequences</span></div>
+    <button class="tbtn" onclick="doExport()">⬇ Export</button>
+    <button class="tbtn" onclick="newSession()">↺ Reset</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body-row">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+  <!-- SESSION PICKER -->
+  <div class="session-card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--teal),var(--sky));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">Ab</div>
+      <div>
+        <div class="session-title">AbToolbox Pro</div>
+        <div class="session-sub">by <strong style="color:var(--teal)">Neeraj Kohli</strong></div>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:6px">Session type:</div>
+    <div id="mode-btns">
+      <button class="mode-btn" id="mbtn-VH"   onclick="pickMode('VH')">🔷 VH Only — Heavy chain</button>
+      <button class="mode-btn" id="mbtn-VL"   onclick="pickMode('VL')">🔹 VL Only — Light chain</button>
+      <button class="mode-btn" id="mbtn-BOTH" onclick="pickMode('BOTH')">🔗 VH + VL — Full Fv</button>
+    </div>
+    <div class="mode-active-row" id="mode-active-row" style="display:none">
+      <span class="mode-active-lbl">Mode: <strong id="mode-lbl">—</strong></span>
+      <button class="mode-change-btn" onclick="showModePicker()">Change</button>
+    </div>
+  </div>
+
+  <div class="slbl">Sequences</div>
+  <div id="seq-list"></div>
+  <div class="add-row" id="add-row"></div>
+
+  <div class="slbl">Bulk FASTA Import</div>
+  <div class="upload-zone" id="uzone"
+    onclick="document.getElementById('fasta-inp').click()"
+    ondragover="event.preventDefault();this.classList.add('drag-over')"
+    ondragleave="this.classList.remove('drag-over')"
+    ondrop="handleDrop(event)">
+    <input type="file" id="fasta-inp" accept=".fasta,.fa,.txt" multiple style="display:none" onchange="onFastaFiles(this.files)">
+    <div style="font-size:18px;margin-bottom:3px">🧬</div>
+    <div style="font-size:11px;font-weight:600;color:var(--txt2)">Drop FASTA here</div>
+    <div style="font-size:10px;color:var(--txt3)">or click to browse</div>
+  </div>
+  <div id="fasta-msg" style="font-size:10px;color:var(--teal);margin-top:5px;min-height:14px"></div>
+
+  <div class="slbl">Examples</div>
+  <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">
+    <button class="btn btn-g" style="width:100%;justify-content:flex-start;font-size:11px" onclick="loadEx('panel5')">📌 5-Antibody Panel</button>
+    <button class="btn btn-g" style="width:100%;justify-content:flex-start;font-size:11px" onclick="loadEx('therapeutics')">💊 Therapeutic mAbs</button>
+  </div>
+
+  <div class="slbl">Settings</div>
+  <div style="margin-bottom:6px">
+    <div style="font-size:10px;color:var(--txt2);font-weight:600;margin-bottom:3px">CDR scheme</div>
+    <select id="def-scheme" style="width:100%">
+      <option value="kabat">Kabat</option><option value="chothia">Chothia</option>
+      <option value="abm">AbM</option><option value="imgt">IMGT</option>
+    </select>
+  </div>
+
+  <button class="run-btn" id="run-btn" disabled onclick="runAll()">▶ Run Full Analysis</button>
+  <div id="run-msg" style="font-size:11px;color:var(--txt3);text-align:center;margin-top:6px;min-height:16px"></div>
+
+  <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--bdr);font-size:9px;color:var(--txt3);text-align:center;line-height:1.8">
+    <strong style="color:var(--txt2)">AbToolbox Pro</strong><br>
+    © 2025 Neeraj Kohli<br>All rights reserved.
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<div class="panel on" id="panel-sequences">
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:var(--tealL)">🗂</div><div class="card-title">Sequence Library</div><div class="card-sub" id="lib-sub">0 sequences</div></div>
+    <div id="lib-content"><div class="empty"><div class="empty-ico">🧪</div><div class="empty-title">No sequences yet</div><div class="empty-sub">Pick a session type in the sidebar, then add sequences or load an example</div></div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-cdr">
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:#EDE9FE">🔬</div><div class="card-title">CDR Identification</div>
+      <div class="scheme-sw" id="cdr-scheme-sw">
+        <div class="sw-tab on" onclick="setCdrScheme('kabat',this)">Kabat</div>
+        <div class="sw-tab" onclick="setCdrScheme('chothia',this)">Chothia</div>
+        <div class="sw-tab" onclick="setCdrScheme('abm',this)">AbM</div>
+        <div class="sw-tab" onclick="setCdrScheme('imgt',this)">IMGT</div>
+      </div>
+    </div>
+    <div id="cdr-chain-filter" style="display:flex;gap:6px;align-items:center;margin-bottom:10px"></div>
+    <div id="cdr-body"><div class="empty"><div class="empty-ico">🔬</div><div class="empty-title">Run analysis to identify CDRs</div></div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-germline"><div id="germline-body"><div class="empty"><div class="empty-ico">🌱</div><div class="empty-title">Run analysis to assign germlines</div></div></div></div>
+<div class="panel" id="panel-properties"><div id="props-body"><div class="empty"><div class="empty-ico">⚗️</div><div class="empty-title">Run analysis to compute properties</div></div></div></div>
+<div class="panel" id="panel-ptm"><div id="ptm-body"><div class="empty"><div class="empty-ico">⚠️</div><div class="empty-title">Run analysis to detect PTM risks</div></div></div></div>
+
+<div class="panel" id="panel-alignment">
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:var(--skyL)">🔗</div><div class="card-title">Alignment &amp; MSA</div></div>
+    <div class="tab-row">
+      <div class="tr-tab on" onclick="alnTab('pw',this)">Pairwise</div>
+      <div class="tr-tab" onclick="alnTab('msa',this)">Multiple Sequence Alignment</div>
+      <div class="tr-tab" onclick="alnTab('hm',this)">Identity Heatmap</div>
+    </div>
+    <div id="aln-pw">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:1;min-width:140px"><div style="font-size:10px;font-weight:600;color:var(--txt2);margin-bottom:3px">Sequence A</div><select id="pw-a" style="width:100%"><option value="">— select —</option></select></div>
+        <div style="flex:1;min-width:140px"><div style="font-size:10px;font-weight:600;color:var(--txt2);margin-bottom:3px">Sequence B</div><select id="pw-b" style="width:100%"><option value="">— select —</option></select></div>
+        <button class="btn btn-p" onclick="doPW()">Align</button>
+      </div>
+      <div id="pw-result"><div class="empty" style="padding:1.5rem"><div class="empty-title">Select two sequences and click Align</div></div></div>
+    </div>
+    <div id="aln-msa" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">
+        <select id="msa-ch"><option value="VH">VH sequences</option><option value="VL">VL sequences</option></select>
+        <button class="btn btn-p" onclick="doMSA()">Compute MSA</button>
+      </div>
+      <div id="msa-body"><div class="empty" style="padding:1.5rem"><div class="empty-title">Select chain and click Compute MSA</div></div></div>
+    </div>
+    <div id="aln-hm" style="display:none"><div id="hm-body"><div class="empty" style="padding:1.5rem"><div class="empty-title">Run analysis to generate heatmap</div></div></div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-cluster">
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:var(--purL)">🌳</div><div class="card-title">Phylogenetic Dendrogram</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+        <span style="font-size:11px;color:var(--txt2)">Show:</span>
+        <select id="cl-chain" onchange="renderCluster()"><option value="ALL">VH + VL</option><option value="VH">VH only</option><option value="VL">VL only</option></select>
+      </div>
+    </div>
+    <div id="cluster-body"><div class="empty"><div class="empty-ico">🌳</div><div class="empty-title">Run analysis to build dendrogram</div></div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-numbering">
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:var(--purL)">🔢</div><div class="card-title">Sequence Numbering — Stacked Alignment</div>
+      <div class="scheme-sw" id="num-scheme-sw">
+        <div class="sw-tab on" onclick="setNumScheme('kabat',this)">Kabat</div>
+        <div class="sw-tab" onclick="setNumScheme('chothia',this)">Chothia</div>
+        <div class="sw-tab" onclick="setNumScheme('abm',this)">AbM</div>
+        <div class="sw-tab" onclick="setNumScheme('imgt',this)">IMGT</div>
+      </div>
+    </div>
+    <div id="num-chain-filter" style="display:flex;gap:6px;align-items:center;margin-bottom:10px"></div>
+    <div id="num-body"><div class="empty"><div class="empty-ico">🔢</div><div class="empty-title">Run analysis to view numbering</div></div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-report"><div id="report-body"><div class="empty"><div class="empty-ico">📊</div><div class="empty-title">Run analysis to generate report</div></div></div></div>
+
+<!-- HOMOLOGY MODEL PANEL -->
+<div class="panel" id="panel-homology">
+  <div class="card" style="background:linear-gradient(135deg,var(--tealL),var(--skyL));border-color:#A8D8CF;margin-bottom:1rem">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--sky));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🧬</div>
+      <div><div style="font-size:16px;font-weight:700;color:var(--txt)">Homology Modelling</div><div style="font-size:11px;color:var(--txt2)">Submit your VH+VL sequences to a 3D structure prediction server</div></div>
+    </div>
+  </div>
+  <div id="hm-seq-summary"></div>
+  <div class="two-col" style="margin-bottom:1rem">
+    <div class="card" style="border-top:3px solid var(--sky)">
+      <div class="card-hd"><div class="card-ico" style="background:var(--skyL);font-size:18px">🔷</div><div><div class="card-title">SWISS-MODEL</div><div class="card-sub">Comparative modelling · ExPASy</div></div></div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:10px;line-height:1.7">Best when a high-identity template exists in PDB (&gt;70%). Paste your Fv fusion sequence (VH–linker–VL) or separate chains. Automatic template search and model building.</div>
+      <div style="background:var(--bg2);border-radius:7px;padding:9px;margin-bottom:10px;font-size:11px"><div style="font-weight:700;color:var(--txt);margin-bottom:4px">Workflow:</div><ol style="margin-left:1.2rem;color:var(--txt2);line-height:2.1"><li>Copy the <strong>Fv fusion FASTA</strong> below (VH + Gly-Ser linker + VL)</li><li>Paste into SWISS-MODEL target sequence box</li><li>Choose Automated Mode → Submit</li><li>Download PDB → visualise in PyMOL / ChimeraX</li></ol></div>
+      <a href="https://swissmodel.expasy.org/interactive" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--sky);color:white;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;margin-right:6px">Open SWISS-MODEL →</a>
+      <a href="https://swissmodel.expasy.org/docs/help" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--skyL);color:var(--sky);border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid #93C5FD">Docs</a>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <div class="card-hd"><div class="card-ico" style="background:var(--tealL);font-size:18px">🤖</div><div><div class="card-title">AlphaFold Server</div><div class="card-sub">AI structure prediction · DeepMind</div></div></div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:10px;line-height:1.7">AlphaFold 3 predicts antibody Fv structures with high accuracy — no template needed. Submit VH and VL as separate protein chains (Chain A and Chain B).</div>
+      <div style="background:var(--bg2);border-radius:7px;padding:9px;margin-bottom:10px;font-size:11px"><div style="font-weight:700;color:var(--txt);margin-bottom:4px">Workflow:</div><ol style="margin-left:1.2rem;color:var(--txt2);line-height:2.1"><li>Copy the <strong>Separate chains FASTA</strong> below</li><li>Add VH as Chain A, VL as Chain B</li><li>Set both to Protein → Submit</li><li>Download mmCIF → open in ChimeraX</li></ol></div>
+      <a href="https://alphafoldserver.com" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--teal);color:white;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;margin-right:6px">Open AlphaFold →</a>
+      <a href="https://alphafold.ebi.ac.uk" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--tealL);color:var(--teal);border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid #A8D8CF">AF Database</a>
+    </div>
+  </div>
+  <div class="two-col" style="margin-bottom:1rem">
+    <div class="card" style="border-top:3px solid var(--pur)">
+      <div class="card-hd"><div class="card-ico" style="background:var(--purL);font-size:18px">🧪</div><div><div class="card-title">ABodyBuilder2</div><div class="card-sub">Antibody-specific modelling · Oxford OPIG</div></div></div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:10px;line-height:1.7">Purpose-built for antibody Fv modelling. Achieves the best CDR loop accuracy, especially CDR-H3, which is notoriously difficult for generic tools.</div>
+      <a href="https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/sabpred/abodybuilder2" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--pur);color:white;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none">Open ABodyBuilder2 →</a>
+    </div>
+    <div class="card" style="border-top:3px solid var(--gold)">
+      <div class="card-hd"><div class="card-ico" style="background:var(--goldL);font-size:18px">⚡</div><div><div class="card-title">IgFold</div><div class="card-sub">Fast Ab prediction · Ruffolo et al. / Colab</div></div></div>
+      <div style="font-size:11px;color:var(--txt2);margin-bottom:10px;line-height:1.7">Uses an antibody language model + structure prediction. Extremely fast (&lt;1 min per Fv). Available as a free Google Colab notebook.</div>
+      <a href="https://colab.research.google.com/github/Graylab/IgFold/blob/main/notebooks/IgFold.ipynb" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--gold);color:white;border-radius:7px;font-size:12px;font-weight:700;text-decoration:none;margin-right:6px">Open IgFold (Colab) →</a>
+      <a href="https://github.com/Graylab/IgFold" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--goldL);color:var(--gold);border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid #E8C86A">GitHub</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:var(--grnL)">📋</div><div class="card-title">Export sequences for modelling</div><div class="card-sub">Ready-to-paste FASTA</div></div>
+    <div id="hm-fasta-export"><div class="empty" style="padding:1rem"><div class="empty-title">Run analysis first to export sequences</div></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-ico" style="background:var(--tealL)">💡</div><div class="card-title">Modelling tips for antibody engineers</div></div>
+    <div class="two-col">
+      <div style="padding:10px;background:var(--bg2);border-radius:7px;font-size:11px;color:var(--txt2);line-height:1.7"><div style="font-weight:700;color:var(--txt);margin-bottom:3px">Template selection</div>For SWISS-MODEL, templates with &gt;70% identity give better CDR loop conformations. Use ABodyBuilder2 or IgFold when no good template exists.</div>
+      <div style="padding:10px;background:var(--bg2);border-radius:7px;font-size:11px;color:var(--txt2);line-height:1.7"><div style="font-weight:700;color:var(--txt);margin-bottom:3px">CDR-H3 accuracy</div>CDR-H3 is hardest to model. AlphaFold 3 and ABodyBuilder2 outperform SWISS-MODEL here. Always cross-check with two servers.</div>
+      <div style="padding:10px;background:var(--bg2);border-radius:7px;font-size:11px;color:var(--txt2);line-height:1.7"><div style="font-weight:700;color:var(--txt);margin-bottom:3px">Validation</div>After modelling, validate with MolProbity or PROCHECK. Aim for &gt;95% residues in favoured Ramachandran regions.</div>
+      <div style="padding:10px;background:var(--bg2);border-radius:7px;font-size:11px;color:var(--txt2);line-height:1.7"><div style="font-weight:700;color:var(--txt);margin-bottom:3px">Visualisation</div>PyMOL (academic free) and ChimeraX (free) are standard. Colour by CDR region to match your AbToolbox CDR annotations to the 3D model.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+</div><!-- end body-row -->
+</div><!-- end app -->
+
+<div class="notif" id="notif"></div>
+
+<script>
+var mode=null,seqs=[],res={},sid=0,cdrSch='kabat',numSch='kabat',cdrCF='ALL',numCF='ALL';
+var CDR_COLORS={H1:'#EDE9FE',H2:'#D1FAE5',H3:'#FEF3C7',L1:'#DBEAFE',L2:'#FEE2E2',L3:'#F5F3FF'};
+var CDR_TEXT={H1:'#5B21B6',H2:'#065F46',H3:'#92400E',L1:'#1E40AF',L2:'#991B1B',L3:'#5B21B6'};
+
+// SESSION PICKER - plain and simple
+function pickMode(m){
+  mode=m;
+  ['VH','VL','BOTH'].forEach(function(x){
+    var b=document.getElementById('mbtn-'+x);
+    if(b){b.className='mode-btn'+(x===m?' active':'');}
+  });
+  document.getElementById('mode-btns').style.display='none';
+  document.getElementById('mode-active-row').style.display='flex';
+  document.getElementById('mode-lbl').textContent=m==='BOTH'?'VH + VL':m+' Only';
+  document.getElementById('homology-tab').style.display=m==='BOTH'?'':'none';
+  rebuildAddRow();
+}
+function showModePicker(){
+  document.getElementById('mode-btns').style.display='block';
+  document.getElementById('mode-active-row').style.display='none';
+  document.getElementById('add-row').innerHTML='';
+  document.getElementById('homology-tab').style.display='none';
+  mode=null;
+}
+function rebuildAddRow(){
+  var el=document.getElementById('add-row');
+  if(!mode){el.innerHTML='';return;}
+  var chains=mode==='BOTH'?['VH','VL']:[mode];
+  el.innerHTML=chains.map(function(c){return '<button class="add-btn-half" onclick="addSeq(\''+c+'\')">＋ Add '+c+'</button>';}).join('');
+}
+function newSession(){
+  seqs=[];res={};sid=0;mode=null;
+  renderSeqList();renderLib();updateCount();
+  document.getElementById('run-btn').disabled=true;
+  document.getElementById('run-msg').textContent='';
+  showModePicker();
+}
+
+// SEQUENCE CRUD
+function addSeq(chain,name,seq){
+  sid++;
+  name=name||(chain+'-'+sid);
+  seq=(seq||'').replace(/[^A-Za-z]/g,'').toUpperCase();
+  seqs.push({id:sid,name:name,chain:chain,seq:seq});
+  renderSeqList();renderLib();updateCount();
+}
+function removeSeq(id){seqs=seqs.filter(function(s){return s.id!==id;});renderSeqList();renderLib();updateCount();}
+function seqNameChange(id,v){var s=seqs.find(function(x){return x.id===id;});if(s)s.name=v;}
+function seqBodyChange(id,v){var s=seqs.find(function(x){return x.id===id;});if(s){s.seq=v.replace(/[^A-Za-z]/g,'').toUpperCase();renderLib();updateCount();}}
+function updateCount(){
+  var n=seqs.length;
+  document.getElementById('seq-count-lbl').textContent=n+' sequence'+(n!==1?'s':'');
+  document.getElementById('lib-sub').textContent=n+' sequences loaded';
+  document.getElementById('run-btn').disabled=(n===0);
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function renderSeqList(){
+  document.getElementById('seq-list').innerHTML=seqs.map(function(s){
+    var meta=s.seq?'<div class="seq-meta-row"><span class="seq-tag">'+s.seq.length+' aa</span><span class="seq-tag">~'+(s.seq.length*110/1000).toFixed(1)+' kDa</span></div>':'';
+    return '<div class="seq-card">'
+      +'<div class="seq-card-top"><span class="ch-chip '+s.chain+'">'+s.chain+'</span>'
+      +'<input class="sname-inp" value="'+esc(s.name)+'" placeholder="Name..." oninput="seqNameChange('+s.id+',this.value)">'
+      +'<button class="del-btn" onclick="removeSeq('+s.id+')">✕</button></div>'
+      +'<textarea class="seq-ta" placeholder="Paste '+s.chain+' sequence..." oninput="seqBodyChange('+s.id+',this.value)">'+esc(s.seq)+'</textarea>'
+      +meta+'</div>';
+  }).join('');
+}
+function renderLib(){
+  var el=document.getElementById('lib-content');
+  if(!seqs.length){el.innerHTML='<div class="empty"><div class="empty-ico">🧪</div><div class="empty-title">No sequences yet</div><div class="empty-sub">Pick a session type, then add sequences or load an example</div></div>';return;}
+  el.innerHTML='<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Name</th><th>Chain</th><th>Length</th><th>~MW</th><th>Preview</th></tr></thead><tbody>'
+    +seqs.map(function(s,i){return '<tr><td style="color:var(--txt3)">'+(i+1)+'</td><td style="font-weight:600">'+esc(s.name)+'</td><td><span class="ch-chip '+s.chain+'">'+s.chain+'</span></td><td style="font-family:var(--mono)">'+(s.seq?s.seq.length:'—')+'</td><td style="font-family:var(--mono)">'+(s.seq?(s.seq.length*110/1000).toFixed(1)+' kDa':'—')+'</td><td style="font-family:var(--mono);font-size:10px;color:var(--txt3)">'+(s.seq?s.seq.slice(0,28)+(s.seq.length>28?'…':''):'<em style="color:var(--rose)">empty</em>')+'</td></tr>';}).join('')
+    +'</tbody></table></div>';
+}
+
+// FASTA
+function parseFasta(txt){var out=[],cur=null;txt.split('\n').forEach(function(l){var t=l.trim();if(t[0]==='>'){if(cur)out.push(cur);cur={name:t.slice(1).split(/\s+/)[0],seq:''};}else if(cur)cur.seq+=t.replace(/[^A-Za-z]/g,'').toUpperCase();});if(cur)out.push(cur);return out;}
+function inferChain(name,seq){var n=name.toLowerCase();if(n.indexOf('vh')>=0||n.indexOf('heavy')>=0)return'VH';if(n.indexOf('vl')>=0||n.indexOf('light')>=0||n.indexOf('kappa')>=0)return'VL';for(var i=0,h=['EVQLV','QVQLV','QVQLQ','EVQLL'];i<h.length;i++)if(seq.indexOf(h[i])===0)return'VH';for(var i=0,l=['DIQMT','EIVLT','EIVMT','QSVLT','SSYEL'];i<l.length;i++)if(seq.indexOf(l[i])===0)return'VL';return seq.length>110?'VH':'VL';}
+function onFastaFiles(files){
+  var total=0;
+  Array.prototype.forEach.call(files,function(file){
+    var r=new FileReader();
+    r.onload=function(e){
+      parseFasta(e.target.result).forEach(function(en){
+        if(en.seq&&en.seq.length>10){var chain=mode&&mode!=='BOTH'?mode:inferChain(en.name,en.seq);addSeq(chain,en.name,en.seq);total++;}
+      });
+      document.getElementById('fasta-msg').textContent='✓ Imported '+total+' sequences';
+      notify('Imported '+total+' sequences');
+    };
+    r.readAsText(file);
+  });
+}
+function handleDrop(ev){ev.preventDefault();document.getElementById('uzone').classList.remove('drag-over');onFastaFiles(ev.dataTransfer.files);}
+
+// NAV
+function goPanel(name,el){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.ntab').forEach(function(t){t.classList.remove('on');});
+  document.getElementById('panel-'+name).classList.add('on');
+  el.classList.add('on');
+  if(name==='cluster')renderCluster();
+  if(name==='homology')renderHomologyExport();
+}
+function notify(msg){var n=document.getElementById('notif');n.textContent=msg;n.classList.add('show');setTimeout(function(){n.classList.remove('show');},2400);}
+
+// ALIGNMENT TABS
+function alnTab(tab,el){
+  document.querySelectorAll('#panel-alignment .tr-tab').forEach(function(t){t.classList.remove('on');});el.classList.add('on');
+  ['pw','msa','hm'].forEach(function(t){document.getElementById('aln-'+t).style.display=t===tab?'block':'none';});
+}
+function setCdrScheme(sch,el){cdrSch=sch;document.getElementById('cdr-scheme-sw').querySelectorAll('.sw-tab').forEach(function(t){t.classList.remove('on');});el.classList.add('on');renderCDR();}
+function setNumScheme(sch,el){numSch=sch;document.getElementById('num-scheme-sw').querySelectorAll('.sw-tab').forEach(function(t){t.classList.remove('on');});el.classList.add('on');renderNumbering();}
+function buildCFButtons(){
+  var rv=Object.values(res);var hasVH=rv.some(function(r){return r.chain==='VH';});var hasVL=rv.some(function(r){return r.chain==='VL';});
+  ['cdr-chain-filter','num-chain-filter'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    var h='<span style="font-size:10px;color:var(--txt3);font-weight:600;">Show:</span> <button class="cf-btn on" onclick="cfClick(this,\'ALL\',\''+id+'\')">All</button> ';
+    if(hasVH)h+='<button class="cf-btn" onclick="cfClick(this,\'VH\',\''+id+'\')">VH</button> ';
+    if(hasVL)h+='<button class="cf-btn" onclick="cfClick(this,\'VL\',\''+id+'\')">VL</button>';
+    el.innerHTML=h;
+  });
+}
+function cfClick(btn,chain,cid){document.getElementById(cid).querySelectorAll('.cf-btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');if(cid==='cdr-chain-filter'){cdrCF=chain;renderCDR();}else{numCF=chain;renderNumbering();}}
+
+// COPY
+function copyText(btn,text){
+  var t=text.replace(/\\n/g,'\n');
+  navigator.clipboard.writeText(t).then(function(){var o=btn.textContent;btn.textContent='✓ Copied!';setTimeout(function(){btn.textContent=o;},1800);}).catch(function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);var o=btn.textContent;btn.textContent='✓ Copied!';setTimeout(function(){btn.textContent=o;},1800);});
+}
+
+
+var SCH = {
+  kabat:   { VH:{H1:[26,35],H2:[50,65],H3:[95,102]},  VL:{L1:[24,34],L2:[50,56],L3:[89,97]}  },
+  chothia: { VH:{H1:[26,32],H2:[52,56],H3:[95,102]},  VL:{L1:[24,34],L2:[50,56],L3:[89,97]}  },
+  abm:     { VH:{H1:[26,35],H2:[50,58],H3:[95,102]},  VL:{L1:[24,34],L2:[50,56],L3:[89,97]}  },
+  imgt:    { VH:{H1:[27,38],H2:[56,65],H3:[105,117]}, VL:{L1:[27,38],L2:[56,65],L3:[105,117]} }
+};
+
+var VH_DB = [
+  {gene:'IGHV1-2*02',  fam:'1', seq:'QVQLVQSGAEVKKPGSVKVSCKASGGTFSSYAISWVRQAPGQGLEWMGGIIPIFGTANYAQKFQGRVTITADESTSTAYMELSSLRSEDTAVYYCAR'},
+  {gene:'IGHV1-18*01', fam:'1', seq:'QVQLVQSGAEVKKPGSSVKVSCKASGGTFSSYAISWVRQAPGQGLEWMGGIIPIFGTANYAQKFQGRVTITADESTSTAYMELSSLRSEDTAVYYCAR'},
+  {gene:'IGHV1-69*01', fam:'1', seq:'EVQLVESGGGLVQPGGSLRLSCAASGFTFSSYWMSWVRQAPGKGLEWVANIKQDGSEKYYVDSVKGRFTISRDNAKNSLYLQMNSLRAEDTAVYYCAR'},
+  {gene:'IGHV3-23*01', fam:'3', seq:'EVQLLESGGGLVQPGGSLRLSCAASGFTFSSYAMSWVRQAPGKGLEWVSAISGSGGSTYYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCAR'},
+  {gene:'IGHV3-30*01', fam:'3', seq:'EVQLVESGGGLVQPGGSLRLSCAASGFTFSSYTMSWVRQAPGKGLEWVSYISSSSSTIYYADSVKGRFTISRDNAKNSLYLQMNSLRAEDTAVYYCAR'},
+  {gene:'IGHV3-33*01', fam:'3', seq:'EVQLVESGGGLVQPGGSLRLSCAASGFTFSSYWMSWVRQAPGKGLEWVANIKQDGSEKYYVDSVKGRFTISRDNAKNSLYLQMNSLRAEDTAVYYCAR'},
+  {gene:'IGHV3-48*01', fam:'3', seq:'EVQLVESGGGLVQPGGSLRLSCAASGFTFSSYWMSWVRQAPGKGLEWVANIKQDGSEKYYVDSVKGRFTISRDNAKNSLYLQMNSLRAEDTAVYYCAR'},
+  {gene:'IGHV4-34*01', fam:'4', seq:'QLQLQESGPGLVKPSETLSLTCTVSGVSITTCNWYQQLPGTAPKLLISYISSSYSTISRLSISKDNSKNQVSLKLSSVTAADTAVYYCAR'},
+  {gene:'IGHV4-39*01', fam:'4', seq:'QLQLQESGPGLVKPSETLSLTCTVSGVSITTCNWYQQLPGTAPKLLISYISSSYSTISRLSISKDNSKNQVSLKLSSVTAADTAVYYCAR'},
+  {gene:'IGHV5-51*01', fam:'5', seq:'EVQLVESGGGLVQPGGSLRLSCAASGFTFDDYAMHWVRQAPGKGLEWVSAITWNSGHIDYADSVKGRFTISRDNAKNSLYLQMNSLRDEDTAVYYCAR'},
+  {gene:'IGHV6-1*01',  fam:'6', seq:'QVQLQQWGAGLLKPSETLSLTCAVYGGSFSGYYWSWIRQPPGKGLEWIGEINHSGSTNYNPSLKSRVTISVDTSKNQFSLKLSSVTAADTAVYYCAR'},
+];
+
+var VL_DB = [
+  {gene:'IGKV1-5*03',  fam:'k1', seq:'DIQMTQSPSSLSASVGDRVTITCRASQGIRNDLGWYQQKPGKAPKRLIYAASSLQSGVPSRFSGSGSGTEFTLTISSLQPEDFATYYCQQHNSYPYT'},
+  {gene:'IGKV1-9*01',  fam:'k1', seq:'DIQMTQSPSSLSASVGDRVTITCRASQSISSYLNWYQQKPGKAPKLLIYAASSLQSGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQQSYSTPPT'},
+  {gene:'IGKV1-39*01', fam:'k1', seq:'DIQMTQSPSSLSASVGDRVTITCRASQSISRYLAWYQQKPGKAPKLLIYAASSLQSGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQQYYSTPLT'},
+  {gene:'IGKV2-28*01', fam:'k2', seq:'DIVMTQSPLSLPVTPGEPASISCRSSQSLLHSNGNTYLDWYLQKPGQSPQLLIYLGSNRASGVPDRFSGSGSGTDFTLKISRVEAEDVGVYYCMQALQTPWT'},
+  {gene:'IGKV3-20*01', fam:'k3', seq:'EIVMTQSPATLSVSPGERATLSCRASQSVSSYLAWYQQKPGQAPRLLIYDASSRATGVPARFSGSGSGTDFTLTISSLEPEDFAVYYCQQSSNWPLT'},
+  {gene:'IGKV3-11*01', fam:'k3', seq:'EIVMTQSPATLSVSPGERATLSCRASQSVSSNLAWYQQKPGQAPRLLIYGASTRATGIPARFSGSGSGTDFTLTISSLEPEDFAVYYCQQYNNWPLT'},
+  {gene:'IGLV1-44*01', fam:'l1', seq:'QSVLTQPPSASGTPGQRVTISCSGSSSNIGSNTVNWYQQLPGTAPKLLIYSNNQRPSGVPDRFSGSKSGTSASLAISGLQSEDEADYYCAAWDDSLSG'},
+  {gene:'IGLV2-14*01', fam:'l2', seq:'SSYELTQPPSVSVSPGQTASITCSGDKLGDKYVSWYRQMPGQSPVLVIYQDSKRPSGIPERFSGSNSGNTATLTISGVQAEDEADYYCQAWDSSSTVV'},
+  {gene:'IGLV3-1*01',  fam:'l3', seq:'QSALTQPASVSASPGQSITISCSGSSSNIGSNTVNWYQQLPGTAPKLLIYSNNQRPSGVPDRFSGSKSGTSASLAISGLQSEDEADYYCAAWDDSLSG'},
+];
+
+
+var EXAMPLES = {
+  panel5: [
+    {ch:'VH',name:'Trastuzumab-VH',seq:'EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKGRFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSS'},
+    {ch:'VL',name:'Trastuzumab-VL',seq:'DIQMTQSPSSLSASVGDRVTITCRASQDVNTAVAWYQQKPGKAPKLLIYSASFLYSGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQQHYTTPPTFGQGTKVEIK'},
+    {ch:'VH',name:'Adalimumab-VH', seq:'EVQLVESGGGLVQPGRSLRLSCAASGFTFDDYAMHWVRQAPGKGLEWVSAITWNSGHIDYADSVEGRFTISRDNAKNSLYLQMNSLRDEDTAVYYCAKVSYLSTASSLDYWGQGTLVTVSS'},
+    {ch:'VL',name:'Adalimumab-VL', seq:'EIVLTQSPATLSLSPGERATLSCRASKGVSTSGYSYLHWYQQKPGQAPRLLIYLASYLESGVPARFSGSGSGTDFTLTISSLEPEDFAVYYCQHSRDLPLTFGGGTKVEIK'},
+    {ch:'VH',name:'Pembrolizumab-VH',seq:'QVQLVQSGVEVKKPGASVKVSCKASGYTFTSYYMHWVRQAPGQGLEWMGIINPSGGSTSYAQKFQGRVTMTRDTSTSTVYMELSSLRSEDTAVYYCARYDGGTSFDYWGQGTLVTVSS'},
+    {ch:'VL',name:'Pembrolizumab-VL',seq:'EIVLTQSPATLSLSPGERATLSCRASQSVSSYLAWYQQKPGQAPRLLIYDASNRATGIPARFSGSGSGTDFTLTISSLEPEDFAVYYCQQSSNWPRTFGQGTKVEIK'},
+    {ch:'VH',name:'Nivolumab-VH',  seq:'QVQLVESGGGVVQPGRSLRLSCAASGFTFSSYGMHWVRQAPGKGLEWVAVIWYDGSNKYYADSVKGRFTISRDNSKNTLYLQMNSLRAEDTAVYYCARDLRITGPFDYWGQGTLVTVSS'},
+    {ch:'VL',name:'Nivolumab-VL',  seq:'EIVLTQSPATLSLSPGERATLSCRASQSVSSYLAWYQQKPGQAPRLLIYDASSRATGVPARFSGSGSGTDFTLTISSLEPEDFAVYYCQQSSNWPLTFGGGTKVEIK'},
+    {ch:'VH',name:'Rituximab-VH',  seq:'QVQLQQPGAELVKPGASVKMSCKASGYTFTSYDINWVKQSHGKSLEWIGWIYPGDGNTKYNEKFKGKATLTVDKSSSTAYMQLSSLTSEDSAVYYCARNYYGSSYNHFDYWGQGTTVTVSS'},
+    {ch:'VL',name:'Rituximab-VL',  seq:'QIVLSQSPAILSASPGEKVTMTCRASSSVSYIHWFQQKPGSSPKPWIYATSNLASGVPVRFSGSGSGTSYSLTISRVEAEDAATYYCQQWTSNPPTFGGGTKLEIK'},
+  ],
+  therapeutics: [
+    {ch:'VH',name:'Bevacizumab-VH',seq:'EVQLVESGGGLVQPGGSLRLSCAASGYTFTNYGMNWVRQAPGKGLEWVGWINTYTGEPTYAADFKRRFTFSLDTSKSTAYLQMNSLRAEDTAVYYCAKYPHYYGSSHWYFDVWGQGTLVTVSS'},
+    {ch:'VL',name:'Bevacizumab-VL',seq:'DIQMTQSPSSVSASVGDRVTITCSASQDISNYLNWYQQKPGKAPKVLIYFTSSLHSGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQQYSTVPWTFGQGTKVEIK'},
+    {ch:'VH',name:'Cetuximab-VH',  seq:'QVQLKQSGPGLVQPSQSLSITCTVSGFSLTNYGVHWVRQSPGKGLEWLGVIWSGGNTDYNTPFTSRLSINKDNSKSQVFFKMNSLQSNDTAIYYCARALTYYDYEFAYWGQGTLVTVSA'},
+    {ch:'VL',name:'Cetuximab-VL',  seq:'DILLTQSPVILSVSPGERVSFSCRASQSIVHSNGNTYLEWYLQKPGQSPKLLIYKVSNRFSGVPDRFSGSGSGTDFTLKISRVEAEDLGVYYCFQGSHVPYTFGGGTKLEIK'},
+    {ch:'VH',name:'Durvalumab-VH', seq:'QVQLVQSGAEVKKPGSSVKVSCKASGGTFSSYAISWVRQAPGQGLEWMGGIIPIFGTANYAQKFQGRVTITADESTSTAYMELSSLRSEDTAVYYCARAPNPDYNAFDIWGQGTMVTVSS'},
+    {ch:'VL',name:'Durvalumab-VL', seq:'DIQMTQSPSSLSASVGDRVTITCQASQDISNYLNWYQQKPGKAPKLLIYAASNLQSGVPSRFSGSGSGTDFTLTISSLQPEDFATYYCQQYDNLPFTFGPGTKVDIK'},
+  ]
+};
+
+// ══════════════════════════
+// WIZARD
+// ══════════════════════════
+function resetMode() {
+  mode = null;
+  document.getElementById('mode-btns').style.display = 'flex';
+  document.getElementById('mode-active').style.display = 'none';
+  ['VH','VL','BOTH'].forEach(function(x){
+    var btn = document.getElementById('mbtn-' + x);
+    if (btn) { btn.style.borderColor='var(--bdr)'; btn.style.background='#fff'; btn.style.color='var(--txt)'; }
+  });
+  document.getElementById('add-row').innerHTML = '';
+  document.getElementById('homology-tab').style.display = 'none';
+}
+function openWiz() { resetMode(); }
+
+// ══════════════════════════
+// ADD ROW
+// ══════════════════════════
+
+// ══════════════════════════
+// SEQUENCE CRUD
+// ══════════════════════════
+
+
+
+
+
+
+
+
+// ══════════════════════════
+// FASTA IMPORT
+// ══════════════════════════
+
+// ══════════════════════════
+// LOAD EXAMPLES
+// ══════════════════════════
+
+// ══════════════════════════
+// SCIENCE
+// ══════════════════════════
+function getCDRs(seq, chain, sch) {
+  var def = (SCH[sch] || SCH.kabat)[chain] || {};
+  var out = {};
+  for (var k in def) {
+    var s = def[k][0], e = def[k][1];
+    out[k] = { seq: seq.slice(Math.min(s-1,seq.length), Math.min(e,seq.length)), start: s, end: e };
+  }
+  return out;
+}
+function seqIdentity(a, b) {
+  var l = Math.min(a.length, b.length, 100), m = 0;
+  for (var i=0;i<l;i++) if (a[i]===b[i]) m++;
+  return +(m/l*100).toFixed(1);
+}
+function assignGL(seq, chain) {
+  var db = chain === 'VH' ? VH_DB : VL_DB;
+  return db.map(function(g){ return { gene:g.gene, fam:g.fam, seq:g.seq, identity:seqIdentity(seq,g.seq) }; }).sort(function(a,b){ return b.identity-a.identity; });
+}
+function classifySpecies(seq) {
+  var h=0,m=0;
+  var hStarts=['EVQLV','QVQLV','DIQMT','EIVLT','QSVLT','EIVMT'];
+  var mStarts=['EVKLL','EVQLQ','DIVMT','QIVLT'];
+  for (var i=0;i<hStarts.length;i++) if (seq.indexOf(hStarts[i])===0) h+=3;
+  for (var i=0;i<mStarts.length;i++) if (seq.indexOf(mStarts[i])===0) m+=3;
+  if (seq.indexOf('WGQGT')>=0) h+=2;
+  if (seq.indexOf('WGKGT')>=0) m+=2;
+  var conf = Math.min(97, 65 + Math.abs(h-m)*4);
+  if (h>m) return {species:'Human', confidence:conf};
+  if (m>h) return {species:'Mouse', confidence:conf};
+  return {species:'Unknown', confidence:50};
+}
+function computeProps(seq) {
+  var mwT={A:89.1,R:174.2,N:132.1,D:133.1,C:121.2,E:147.1,Q:146.2,G:75.1,H:155.2,I:131.2,L:131.2,K:146.2,M:149.2,F:165.2,P:115.1,S:105.1,T:119.1,W:204.2,Y:181.2,V:117.1};
+  var kyte={A:1.8,R:-4.5,N:-3.5,D:-3.5,C:2.5,Q:-3.5,E:-3.5,G:-0.4,H:-3.2,I:4.5,L:3.8,K:-3.9,M:1.9,F:2.8,P:-1.6,S:-0.8,T:-0.7,W:-0.9,Y:-1.3,V:4.2};
+  var mw=18.02,hy=0,pos=0,neg=0,comp={};
+  for (var i=0;i<seq.length;i++){var aa=seq[i];mw+=(mwT[aa]||110)-18.02;hy+=kyte[aa]||0;if('RKH'.indexOf(aa)>=0)pos++;if('DE'.indexOf(aa)>=0)neg++;comp[aa]=(comp[aa]||0)+1;}
+  var pH=7.0;var pKa={D:3.9,E:4.1,H:6.0,C:8.3,Y:10.1,K:10.5,R:12.5};
+  for (var it=0;it<100;it++){var h=Math.pow(10,-pH);var ch=h/(h+Math.pow(10,-8))-Math.pow(10,-3.1)/(h+Math.pow(10,-3.1));for(var i=0;i<seq.length;i++){var aa=seq[i];if(pKa[aa]){if('RKH'.indexOf(aa)>=0)ch+=h/(h+Math.pow(10,-pKa[aa]));else ch-=Math.pow(10,-pKa[aa])/(h+Math.pow(10,-pKa[aa]));}}if(Math.abs(ch)<0.001)break;pH+=ch>0?0.1:-0.1;}
+  var ext=(comp['W']||0)*5500+(comp['Y']||0)*1490+Math.floor((comp['C']||0)/2)*125;
+  var inst=0;var dip={GW:13.34,GG:-6.54,WW:1,LR:13.34,KR:1.84};
+  for(var i=0;i<seq.length-1;i++)inst+=(dip[seq[i]+seq[i+1]]||0);
+  return {mw:(mw/1000).toFixed(2),pi:pH.toFixed(2),gravy:(hy/seq.length).toFixed(3),len:seq.length,pos:pos,neg:neg,comp:comp,instab:(inst*10/seq.length).toFixed(1),ext:(ext/1000).toFixed(1),arom:(((comp['F']||0)+(comp['W']||0)+(comp['Y']||0))/seq.length*100).toFixed(1)};
+}
+function detectPTMs(seq) {
+  var out = [];
+  for(var i=0;i<seq.length;i++){
+    var c=seq[i];
+    var next = i+1<seq.length ? seq[i+1] : '';
+    var next2 = i+2<seq.length ? seq[i+2] : '';
+
+    // ── Deamidation: NS and NT are high risk; NG is medium ──
+    if(c==='N'){
+      if(next==='S') out.push({pos:i+1,type:'Deamidation',motif:'NS',risk:'high',note:'NS — primary deamidation hotspot'});
+      else if(next==='T') out.push({pos:i+1,type:'Deamidation',motif:'NT',risk:'high',note:'NT — primary deamidation hotspot'});
+      else if(next==='G') out.push({pos:i+1,type:'Deamidation',motif:'NG',risk:'medium',note:'NG — secondary deamidation risk'});
+    }
+
+    // ── N-Glycosylation: NxS or NxT sequon (x ≠ P) ──
+    // Only flag if NOT already caught as deamidation NS/NT above
+    if(c==='N' && next && next!=='P' && next!=='S' && next!=='T' && (next2==='S'||next2==='T')){
+      out.push({pos:i+1,type:'N-Glycosylation',motif:seq.slice(i,i+3),risk:'high',note:'NxS/T sequon — potential glycosylation site'});
+    }
+
+    // ── Isomerization: DG, DT, DS — must be in exact order D then G/T/S ──
+    if(c==='D'){
+      if(next==='G') out.push({pos:i+1,type:'Isomerization',motif:'DG',risk:'high',note:'DG — highly prone to Asp isomerization'});
+      else if(next==='T') out.push({pos:i+1,type:'Isomerization',motif:'DT',risk:'high',note:'DT — Asp isomerization risk'});
+      else if(next==='S') out.push({pos:i+1,type:'Isomerization',motif:'DS',risk:'medium',note:'DS — moderate isomerization risk'});
+    }
+
+    // ── Clipping: DP motif ──
+    if(c==='D' && next==='P') out.push({pos:i+1,type:'Clipping',motif:'DP',risk:'medium',note:'DP — susceptible to proteolytic clipping'});
+
+    // ── Oxidation: only CDR-context Met at exposed positions ──
+    // Flag Met only when flanked by certain residues that indicate surface exposure
+    if(c==='M' && next && 'AGSVT'.indexOf(next)>=0) out.push({pos:i+1,type:'Oxidation',motif:'M'+next,risk:'medium',note:'M'+next+' — Met in exposed context, oxidation risk'});
+  }
+  return out;
+}
+function pairAlign(a,b){
+  var l=Math.min(a.length,b.length,120),m=0,aS='',bS='',mS='';
+  for(var i=0;i<l;i++){aS+=a[i];bS+=b[i];if(a[i]===b[i]){m++;mS+='|';}else mS+=' ';}
+  return{a:aS,b:bS,ms:mS,id:(m/l*100).toFixed(1),m:m,l:l};
+}
+
+// ══════════════════════════
+// RUN ALL
+// ══════════════════════════
+function runAll() {
+  var valid = seqs.filter(function(s){ return s.seq && s.seq.length > 15; });
+  if (!valid.length) { notify('No valid sequences to analyze'); return; }
+  document.getElementById('run-btn').disabled = true;
+  document.getElementById('run-msg').innerHTML = '<span class="spin"></span> Analyzing…';
+  setTimeout(function() {
+    res = {};
+    var sch = document.getElementById('def-scheme').value;
+    for (var i=0;i<valid.length;i++) {
+      var s = valid[i];
+      res[s.id] = { id:s.id, name:s.name, chain:s.chain, seq:s.seq,
+        cdrs: getCDRs(s.seq, s.chain, sch),
+        props: computeProps(s.seq),
+        ptms: detectPTMs(s.seq),
+        gl: assignGL(s.seq, s.chain),
+        species: classifySpecies(s.seq),
+        sch: sch
+      };
+    }
+    renderCDR();
+    renderGermline();
+    renderProperties();
+    renderPTM();
+    renderCluster();
+    renderNumbering();
+    renderReport();
+    buildCFButtons();
+    populatePWSelects();
+    renderHeatmap();
+    document.getElementById('run-msg').textContent = '✓ Done — ' + valid.length + ' sequences';
+    document.getElementById('run-btn').disabled = false;
+    notify('Analysis complete ✓');
+  }, 500);
+}
+
+// ══════════════════════════
+// CHAIN FILTER BUTTONS
+// ══════════════════════════
+
+// ══════════════════════════
+// SCHEME TOGGLES
+// ══════════════════════════
+
+// ══════════════════════════
+// RENDER CDR
+// ══════════════════════════
+function renderCDR() {
+  var rv = Object.values(res).filter(function(r){ return cdrCF==='ALL'||r.chain===cdrCF; });
+  var el = document.getElementById('cdr-body');
+  if (!rv.length) { el.innerHTML = '<div class="empty"><div class="empty-title">No sequences match this filter</div></div>'; return; }
+
+  function buildViewer(r) {
+    var keys = r.chain === 'VH' ? ['H1','H2','H3'] : ['L1','L2','L3'];
+    var cdrs = getCDRs(r.seq, r.chain, cdrSch);
+    return r.seq.split('').map(function(aa,i){
+      var cls = 'fr';
+      for (var k=0;k<keys.length;k++) { var c=cdrs[keys[k]]; if(c&&i>=c.start-1&&i<c.end){cls=keys[k];break;} }
+      return '<span class="aa ' + cls + '" title="' + aa + (i+1) + ' ' + (cls==='fr'?'FR':cls) + '">' + aa + '</span>';
+    }).join('');
+  }
+
+  var cdrCols = { H1:'#5B21B6',H2:'#065F46',H3:'#92400E',L1:'#1E40AF',L2:'#991B1B',L3:'#5B21B6' };
+  var legendKeys = rv[0].chain==='VH' ? ['H1','H2','H3'] : rv.some(function(r){return r.chain==='VH';}) ? ['H1','H2','H3','L1','L2','L3'] : ['L1','L2','L3'];
+  if (rv.some(function(r){return r.chain==='VH';}) && rv.some(function(r){return r.chain==='VL';})) legendKeys=['H1','H2','H3','L1','L2','L3'];
+
+  var html = '<div class="ibox teal" style="margin-bottom:10px">Scheme: <strong>' + cdrSch.toUpperCase() + '</strong> — toggle above to switch instantly. CDR boundaries re-compute without re-running analysis.</div>';
+  html += '<div class="cdr-legend">' + legendKeys.map(function(k){ return '<span class="cdr-chip ' + k + '">' + k + '</span>'; }).join('') + '</div>';
+
+  // Summary table
+  var firstKeys = Object.keys(getCDRs(rv[0].seq, rv[0].chain, cdrSch));
+  html += '<div class="tbl-wrap" style="margin-bottom:1.1rem"><table class="tbl"><thead><tr><th>Sequence</th><th>Chain</th>';
+  firstKeys.forEach(function(k){ html += '<th style="color:' + (cdrCols[k]||'inherit') + '">' + k + '</th>'; });
+  html += '<th>CDR3 len</th></tr></thead><tbody>';
+  rv.forEach(function(r) {
+    var cdrs = getCDRs(r.seq, r.chain, cdrSch);
+    var cdr3k = r.chain==='VH' ? 'H3' : 'L3';
+    html += '<tr><td style="font-weight:600">' + esc(r.name) + '</td><td><span class="ch-chip ' + r.chain + '">' + r.chain + '</span></td>';
+    Object.entries(cdrs).forEach(function(e){
+      html += '<td style="font-family:var(--mono);font-size:10.5px;color:' + (cdrCols[e[0]]||'inherit') + ';font-weight:600">' + (e[1].seq||'—') + '</td>';
+    });
+    html += '<td style="font-family:var(--mono);font-weight:700">' + (cdrs[cdr3k]?cdrs[cdr3k].seq.length:'—') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+
+  // Per-sequence viewers
+  rv.forEach(function(r) {
+    var cdrs = getCDRs(r.seq, r.chain, cdrSch);
+    html += '<div style="background:var(--bg);border:1px solid var(--bdr);border-radius:9px;padding:11px;margin-bottom:9px">'
+      + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
+      + '<span class="ch-chip ' + r.chain + '">' + r.chain + '</span>'
+      + '<span style="font-size:12px;font-weight:700">' + esc(r.name) + '</span>'
+      + '<span style="font-size:10px;color:var(--txt3);margin-left:auto">' + r.seq.length + ' aa · ' + cdrSch.toUpperCase() + '</span></div>'
+      + '<div class="seq-view" style="margin-bottom:8px">' + buildViewer(r) + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap">';
+    Object.entries(cdrs).forEach(function(e){
+      var k=e[0],c=e[1];
+      html += '<div style="background:var(--sur);border:1px solid var(--bdr);border-radius:6px;padding:6px 9px">'
+        + '<div style="font-size:9px;font-weight:700;color:' + (cdrCols[k]||'inherit') + ';margin-bottom:2px">' + k + '</div>'
+        + '<div style="font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--txt)">' + (c.seq||'—') + '</div>'
+        + '<div style="font-size:9px;color:var(--txt3)">pos ' + c.start + '–' + c.end + ' · ' + (c.seq?c.seq.length:0) + ' aa</div>'
+        + '</div>';
+    });
+    html += '</div></div>';
+  });
+
+  // Scheme comparison table
+  html += '<div style="margin-top:.75rem;padding:11px;background:var(--bg2);border-radius:9px;border:1px solid var(--bdr)">'
+    + '<div style="font-size:11px;font-weight:700;color:var(--txt2);margin-bottom:8px">CDR boundary comparison — all schemes</div>'
+    + '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Scheme</th><th>H1</th><th>H2</th><th>H3</th><th>L1</th><th>L2</th><th>L3</th></tr></thead><tbody>';
+  Object.entries(SCH).forEach(function(e){
+    var name=e[0],def=e[1];
+    var active = name===cdrSch;
+    html += '<tr' + (active?' style="background:var(--tealL)"':'') + '><td style="font-weight:700;color:' + (active?'var(--teal)':'var(--txt)') + '">' + name.toUpperCase() + '</td>';
+    ['H1','H2','H3'].forEach(function(k){ html += '<td style="font-family:var(--mono)">' + (def.VH[k]?def.VH[k].join('–'):'—') + '</td>'; });
+    ['L1','L2','L3'].forEach(function(k){ html += '<td style="font-family:var(--mono)">' + (def.VL[k]?def.VL[k].join('–'):'—') + '</td>'; });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  el.innerHTML = html;
+}
+
+// ══════════════════════════
+// RENDER GERMLINE
+// ══════════════════════════
+function renderGermline() {
+  var rv = Object.values(res);
+  if (!rv.length) return;
+
+  var html = '<div class="card"><div class="card-hd"><div class="card-ico" style="background:var(--grnL)">🌱</div><div class="card-title">IMGT Germline Assignment</div><div class="card-sub">' + rv.length + ' sequences · top 5 hits per sequence</div></div>';
+  html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sequence</th><th>Chain</th><th>Top V-gene</th><th>Family</th><th>Identity</th><th>2nd Hit</th><th>Species</th></tr></thead><tbody>';
+  rv.forEach(function(r){
+    var top=r.gl[0]||{},sec=r.gl[1]||{};
+    html += '<tr><td style="font-weight:600">' + esc(r.name) + '</td>'
+      + '<td><span class="ch-chip ' + r.chain + '">' + r.chain + '</span></td>'
+      + '<td style="font-family:var(--mono);font-weight:700;color:var(--teal)">' + (top.gene||'—') + '</td>'
+      + '<td><span class="bdg low">' + (top.fam||'?') + '</span></td>'
+      + '<td><div style="display:flex;align-items:center;gap:8px"><div class="barw" style="width:80px"><div class="bar teal" style="width:' + (top.identity||0) + '%"></div></div><strong style="font-family:var(--mono);color:var(--teal)">' + (top.identity||0) + '%</strong></div></td>'
+      + '<td style="font-family:var(--mono);color:var(--txt3);font-size:10.5px">' + (sec.gene||'—') + ' (' + (sec.identity||0) + '%)</td>'
+      + '<td><span class="bdg ' + r.species.species.toLowerCase() + '">' + r.species.species + '</span></td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  // Per-sequence residue alignment
+  rv.forEach(function(r) {
+    var top5 = r.gl.slice(0,5);
+    var maxL = Math.min(r.seq.length, 100);
+    html += '<div class="card" style="margin-bottom:.75rem"><div class="card-hd"><span class="ch-chip ' + r.chain + '">' + r.chain + '</span><div class="card-title">' + esc(r.name) + ' — Residue-by-residue germline comparison</div><span class="bdg ' + r.species.species.toLowerCase() + '">' + r.species.species + ' · ' + r.species.confidence + '%</span></div>';
+    html += '<div class="ibox teal" style="margin-bottom:10px">Top hit: <strong>' + (r.gl[0]?r.gl[0].gene:'—') + '</strong> at ' + (r.gl[0]?r.gl[0].identity:0) + '% identity. Differences from query highlighted in red.</div>';
+    html += '<div class="gl-wrap">';
+
+    // Position header row
+    html += '<div class="gl-row"><div class="gl-name hdr">Position</div>';
+    for (var i=0;i<maxL;i++) {
+      var pos = i+1;
+      html += '<div class="gl-aa" style="color:var(--txt3);font-size:7.5px;width:17px;height:18px">' + ((pos%10===0||pos===1)?pos:'') + '</div>';
+    }
+    html += '</div>';
+
+    // Query row
+    html += '<div class="gl-row"><div class="gl-name qry">' + esc(r.name.slice(0,14)) + ' ★</div>';
+    for (var i=0;i<maxL;i++) html += '<div class="gl-aa same">' + (r.seq[i]||'') + '</div>';
+    html += '</div>';
+
+    // Top 5 germline rows
+    top5.forEach(function(g) {
+      html += '<div class="gl-row"><div class="gl-name" title="' + g.gene + '">' + g.gene.slice(0,14) + ' <span style="color:var(--txt3)">' + g.identity + '%</span></div>';
+      for (var i=0;i<maxL;i++) {
+        var qa = r.seq[i]||'', ga = g.seq[i]||'–';
+        var cls = (!g.seq[i]||ga==='–') ? 'dash' : (ga===qa ? 'same' : 'diff');
+        html += '<div class="gl-aa ' + cls + '" title="' + (cls==='diff'?ga+'→'+qa+' pos '+(i+1):cls+' pos '+(i+1)) + '">' + (ga) + '</div>';
+      }
+      html += '</div>';
+    });
+
+    html += '</div>'; // gl-wrap
+    html += '<div style="display:flex;gap:14px;font-size:10px;color:var(--txt3);margin-top:6px">'
+      + '<span><span style="display:inline-block;width:10px;height:10px;background:var(--tealL);border:1px solid var(--teal);border-radius:2px;vertical-align:middle;margin-right:3px"></span>Query</span>'
+      + '<span><span style="display:inline-block;width:10px;height:10px;background:#E5E7EB;border-radius:2px;vertical-align:middle;margin-right:3px"></span>Same</span>'
+      + '<span><span style="display:inline-block;width:10px;height:10px;background:var(--roseL);border:1px solid var(--rose);border-radius:2px;vertical-align:middle;margin-right:3px"></span>Different</span>'
+      + '</div>';
+
+    // Bar chart of top 5
+    html += '<div style="margin-top:10px">';
+    top5.forEach(function(g,i){
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bg2);font-size:11px">'
+        + '<span style="min-width:16px;color:var(--txt3);font-weight:600">' + (i+1) + '</span>'
+        + '<span style="font-family:var(--mono);font-weight:700;color:' + (i===0?'var(--teal)':'var(--txt)') + ';min-width:110px">' + g.gene + '</span>'
+        + '<span style="font-size:10px;color:var(--txt3);min-width:30px">Fam ' + g.fam + '</span>'
+        + '<div class="barw" style="flex:1"><div class="bar ' + (i===0?'teal':'sky') + '" style="width:' + g.identity + '%"></div></div>'
+        + '<span style="font-family:var(--mono);font-weight:700;min-width:38px;text-align:right;color:' + (i===0?'var(--teal)':'var(--txt2)') + '">' + g.identity + '%</span>'
+        + (i===0?'<span class="bdg low" style="font-size:8px">Top hit</span>':'')
+        + '</div>';
+    });
+    html += '</div></div>';
+  });
+
+  document.getElementById('germline-body').innerHTML = html;
+}
+
+// ══════════════════════════
+// RENDER PROPERTIES
+// ══════════════════════════
+function renderProperties() {
+  var rv = Object.values(res);
+  if (!rv.length) return;
+  var aaMW={A:89,C:121,D:133,E:147,F:165,G:75,H:155,I:131,K:146,L:131,M:149,N:132,P:115,Q:146,R:174,S:105,T:119,V:117,W:204,Y:181};
+  var aaCol={A:'#94A3B8',C:'#D97706',D:'#DC2626',E:'#BE185D',F:'#7C3AED',G:'#CBD5E1',H:'#059669',I:'#065F46',K:'#1D4ED8',L:'#047857',M:'#65A30D',N:'#6D28D9',P:'#1E40AF',Q:'#4338CA',R:'#B45309',S:'#EA580C',T:'#C2410C',V:'#4B5563',W:'#5B21B6',Y:'#1E3A8A'};
+  var avgMW=(rv.reduce(function(s,r){return s+parseFloat(r.props.mw);},0)/rv.length).toFixed(2);
+  var avgPI=(rv.reduce(function(s,r){return s+parseFloat(r.props.pi);},0)/rv.length).toFixed(2);
+  var html='<div class="mrow"><div class="mcard mt"><div class="mlbl">Sequences</div><div class="mval">'+rv.length+'</div></div>'
+    +'<div class="mcard ms"><div class="mlbl">Avg MW</div><div class="mval">'+avgMW+'<span class="munit"> kDa</span></div></div>'
+    +'<div class="mcard mp"><div class="mlbl">Avg pI</div><div class="mval">'+avgPI+'</div></div>'
+    +'<div class="mcard mg"><div class="mlbl">Avg length</div><div class="mval">'+(rv.reduce(function(s,r){return s+r.props.len;},0)/rv.length).toFixed(0)+'<span class="munit"> aa</span></div></div></div>';
+  html+='<div class="card"><div class="card-hd"><div class="card-title">Full property table</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Chain</th><th>Length</th><th>MW</th><th>pI</th><th>GRAVY</th><th>Instability</th><th>Ext. coeff</th><th>Aromatic%</th><th>Net charge</th></tr></thead><tbody>';
+  rv.forEach(function(r){
+    var p=r.props,nc=p.pos-p.neg;
+    html+='<tr><td style="font-weight:600">'+esc(r.name)+'</td><td><span class="ch-chip '+r.chain+'">'+r.chain+'</span></td>'
+      +'<td style="font-family:var(--mono)">'+p.len+'</td>'
+      +'<td style="font-family:var(--mono);font-weight:600">'+p.mw+' kDa</td>'
+      +'<td style="font-family:var(--mono)">'+p.pi+'</td>'
+      +'<td style="font-family:var(--mono);color:'+(parseFloat(p.gravy)>0?'var(--gold)':'var(--txt)')+'">'+p.gravy+'</td>'
+      +'<td style="font-family:var(--mono);color:'+(parseFloat(p.instab)>40?'var(--rose)':'var(--grn)')+'">'+p.instab+(parseFloat(p.instab)>40?' ⚠':'')+'</td>'
+      +'<td style="font-family:var(--mono)">'+p.ext+' ×10³</td>'
+      +'<td style="font-family:var(--mono)">'+p.arom+'%</td>'
+      +'<td style="font-family:var(--mono);color:'+(nc>0?'var(--sky)':nc<0?'var(--rose)':'var(--txt)')+'">'+( nc>0?'+':'')+nc+'</td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  // AA comp
+  var aas='ACDEFGHIKLMNPQRSTVWY'.split('');
+  html+='<div class="card"><div class="card-hd"><div class="card-title">Amino acid composition</div></div><div style="overflow-x:auto"><table class="tbl" style="min-width:'+(60+rv.length*85)+'px"><thead><tr><th style="width:40px">AA</th>'+rv.map(function(r){return '<th style="min-width:80px;font-size:9px">'+esc(r.name.slice(0,10))+'</th>';}).join('')+'</tr></thead><tbody>';
+  aas.forEach(function(aa){
+    var vals=rv.map(function(r){return r.props.comp[aa]||0;});
+    var mx=Math.max.apply(null,vals.concat([1]));
+    html+='<tr><td style="font-family:var(--mono);font-weight:700;color:'+(aaCol[aa]||'var(--txt)')+'">'+aa+'</td>';
+    vals.forEach(function(v){
+      html+='<td><div style="display:flex;align-items:center;gap:5px"><div style="width:'+Math.round(v/mx*55)+'px;height:9px;background:'+(aaCol[aa]||'var(--bdr2)')+';border-radius:2px;min-width:1px;opacity:.8"></div><span style="font-size:10px;font-family:var(--mono);color:var(--txt2)">'+v+'</span></div></td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody></table></div></div>';
+  document.getElementById('props-body').innerHTML=html;
+}
+
+// ══════════════════════════
+// RENDER PTM
+// ══════════════════════════
+function renderPTM(){
+  var rv=Object.values(res);if(!rv.length)return;
+  var all=[];rv.forEach(function(r){r.ptms.forEach(function(p){all.push(Object.assign({},p,{seqName:r.name,chain:r.chain,seqFull:r.seq}));});});
+  var hi=all.filter(function(p){return p.risk==='high';}).length;
+  var med=all.filter(function(p){return p.risk==='medium';}).length;
+  var lo=all.filter(function(p){return p.risk==='low';}).length;
+  var riskCol={high:'#B83030',medium:'#9A6E0A',low:'#1E6A42'};
+  var riskBg={high:'#FCEAEA',medium:'#FDF3DC',low:'#E5F5EC'};
+
+  var html='<div class="mrow"><div class="mcard mr"><div class="mlbl">High Risk</div><div class="mval">'+hi+'</div><div class="msub">deamidation · glycosylation · isomerization</div></div>'
+    +'<div class="mcard mg"><div class="mlbl">Medium Risk</div><div class="mval">'+med+'</div><div class="msub">oxidation · clipping</div></div>'
+    +'<div class="mcard mt"><div class="mlbl">Low Risk</div><div class="mval">'+lo+'</div><div class="msub">minor oxidation</div></div>'
+    +'<div class="mcard"><div class="mlbl">Total flags</div><div class="mval">'+all.length+'</div></div></div>';
+
+  // Color-coded sequence alignment per sequence
+  html += '<div class="card"><div class="card-hd"><div class="card-ico" style="background:var(--roseL)">⚠️</div><div class="card-title">PTM Risk — Color-coded Sequence View</div></div>';
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:11px">'
+    +'<span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:14px;background:#FCEAEA;border:2px solid #B83030;border-radius:3px"></span> High risk</span>'
+    +'<span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:14px;background:#FDF3DC;border:2px solid #9A6E0A;border-radius:3px"></span> Medium risk</span>'
+    +'<span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:14px;background:#E5F5EC;border:2px solid #1E6A42;border-radius:3px"></span> Low risk</span>'
+    +'<span style="display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:14px;height:14px;background:var(--bg2);border:1px solid var(--bdr);border-radius:3px"></span> No flag</span>'
+    +'</div>';
+
+  rv.forEach(function(r){
+    if(!r.seq) return;
+    // Build position->ptm lookup (keys are 0-based array indices)
+    var riskRank = {high:2,medium:1,low:0};
+    var ptmMap = {};
+    r.ptms.forEach(function(p){
+      for(var k=0;k<p.motif.length;k++){
+        var idx0 = (p.pos - 1) + k;
+        if(!ptmMap[idx0] || riskRank[p.risk] > riskRank[ptmMap[idx0].risk]){
+          ptmMap[idx0] = p;
+        }
+      }
+    });
+
+    var h=r.ptms.filter(function(p){return p.risk==='high';}).length;
+    var m=r.ptms.filter(function(p){return p.risk==='medium';}).length;
+    var score=h*3+m;
+    var scoreCol=score>6?'var(--rose)':score>2?'var(--gold)':'var(--grn)';
+
+    html += '<div style="margin-bottom:14px;padding:12px;background:var(--bg);border:1px solid var(--bdr);border-radius:9px">';
+    html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
+      +'<span class="ch-chip '+r.chain+'">'+r.chain+'</span>'
+      +'<span style="font-size:12px;font-weight:700">'+esc(r.name)+'</span>'
+      +'<span class="bdg high" style="margin-left:4px">'+h+' high</span>'
+      +'<span class="bdg medium">'+m+' med</span>'
+      +'<span style="margin-left:auto;font-size:11px;font-weight:700;color:'+scoreCol+'">'+(score>6?'HIGH RISK':score>2?'MODERATE':'LOW RISK')+'</span>'
+      +'</div>';
+
+    // Sequence with colored PTM residues
+    html += '<div style="font-family:var(--mono);font-size:11.5px;line-height:2.1;background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all">';
+    for(var i=0;i<r.seq.length;i++){
+      var aa = r.seq[i];
+      var p = ptmMap[i];
+      if(p){
+        var bc=riskBg[p.risk]||'transparent';
+        var tc=riskCol[p.risk]||'inherit';
+        var tip = p.type+' at pos '+(i+1)+' ('+p.motif+') — '+p.risk+' risk: '+p.note;
+        html += '<span style="background:'+bc+';color:'+tc+';font-weight:700;border-radius:2px;border-bottom:2px solid '+tc+';padding:0 1px;cursor:help" title="'+esc(tip)+'">'+aa+'</span>';
+      } else {
+        html += '<span style="color:var(--txt2)">'+aa+'</span>';
+      }
+    }
+    html += '</div>';
+
+    // Mini PTM list for this sequence
+    if(r.ptms.length){
+      html += '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">';
+      r.ptms.forEach(function(p){
+        html += '<span style="font-size:10px;font-family:var(--mono);background:'+riskBg[p.risk]+';color:'+riskCol[p.risk]+';border:1px solid '+riskCol[p.risk]+'40;border-radius:4px;padding:2px 7px" title="'+esc(p.note)+'">'
+          +p.motif+' pos'+p.pos+' ('+p.type.split(' ')[0]+')</span>';
+      });
+      html += '</div>';
+    }
+
+    html += '</div>';
+  });
+  html += '</div>';
+
+  // Full table
+  html+='<div class="card"><div class="card-hd"><div class="card-title">Complete PTM flag table</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Risk</th><th>Sequence</th><th>Chain</th><th>Type</th><th>Pos</th><th>Motif</th><th>Note</th></tr></thead><tbody>';
+  var sorted=[].concat(all).sort(function(a,b){return {'high':0,'medium':1,'low':2}[a.risk]-{'high':0,'medium':1,'low':2}[b.risk];});
+  sorted.forEach(function(p){
+    html+='<tr><td><span class="bdg '+p.risk+'">'+p.risk+'</span></td><td style="font-weight:600">'+esc(p.seqName)+'</td><td><span class="ch-chip '+p.chain+'">'+p.chain+'</span></td><td>'+p.type+'</td><td style="font-family:var(--mono)">'+p.pos+'</td><td><code style="background:var(--bg2);padding:1px 5px;border-radius:3px;font-family:var(--mono)">'+p.motif+'</code></td><td style="color:var(--txt2);font-size:10.5px">'+p.note+'</td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  document.getElementById('ptm-body').innerHTML=html;
+}
+
+// ══════════════════════════
+// ALIGNMENT
+// ══════════════════════════
+function populatePWSelects(){
+  var rv=Object.values(res);
+  var opts='<option value="">— select —</option>'+rv.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+' ('+r.chain+')</option>';}).join('');
+  document.getElementById('pw-a').innerHTML=opts;
+  document.getElementById('pw-b').innerHTML=opts;
+  var hasVH=rv.some(function(r){return r.chain==='VH';}),hasVL=rv.some(function(r){return r.chain==='VL';});
+  document.getElementById('msa-ch').innerHTML=(hasVH?'<option value="VH">VH sequences</option>':'')+(hasVL?'<option value="VL">VL sequences</option>':'');
+}
+function doPW(){
+  var id1=document.getElementById('pw-a').value,id2=document.getElementById('pw-b').value;
+  if(!id1||!id2||id1===id2){notify('Select two different sequences');return;}
+  var r1=res[id1],r2=res[id2];if(!r1||!r2)return;
+  var aln=pairAlign(r1.seq,r2.seq);
+  var chunk=60,rows='';
+  for(var i=0;i<aln.l;i+=chunk){
+    var a=aln.a.slice(i,i+chunk),b=aln.b.slice(i,i+chunk);
+    var aH='',bH='',mH='';
+    for(var j=0;j<a.length;j++){
+      var same=a[j]===b[j];
+      aH+='<span class="'+(same?'mc':'mx')+'">'+a[j]+'</span>';
+      bH+='<span class="'+(same?'mc':'mx')+'">'+b[j]+'</span>';
+      mH+='<span style="color:var(--bdr2)">'+(same?'|':' ')+'</span>';
+    }
+    rows+='<div class="aln-wrap"><span class="aln-lbl">'+esc(r1.name.slice(0,10))+'</span>'+aH+'</div>'
+      +'<div class="aln-wrap" style="margin:2px 0"><span class="aln-lbl"></span>'+mH+'</div>'
+      +'<div class="aln-wrap" style="margin-bottom:9px"><span class="aln-lbl">'+esc(r2.name.slice(0,10))+'</span>'+bH+'</div>';
+  }
+  document.getElementById('pw-result').innerHTML='<div class="mrow" style="margin-bottom:1rem">'
+    +'<div class="mcard mt"><div class="mlbl">Identity</div><div class="mval">'+aln.id+'<span class="munit">%</span></div></div>'
+    +'<div class="mcard"><div class="mlbl">Matches</div><div class="mval">'+aln.m+'</div></div>'
+    +'<div class="mcard"><div class="mlbl">Aligned</div><div class="mval">'+aln.l+'<span class="munit"> aa</span></div></div>'
+    +'</div><div style="display:flex;gap:12px;font-size:11px;margin-bottom:8px"><span style="color:var(--teal)">█ Match</span><span style="color:var(--rose)">█ Mismatch</span></div>'+rows;
+}
+function doMSA(){
+  var chain=document.getElementById('msa-ch').value;
+  var sv=Object.values(res).filter(function(r){return r.chain===chain;});
+  if(sv.length<2){notify('Need ≥2 '+chain+' sequences');return;}
+  var mL=Math.min(Math.max.apply(null,sv.map(function(s){return s.seq.length;})),120);
+  var aaC={A:'#94A3B8',C:'#D97706',D:'#DC2626',E:'#BE185D',F:'#7C3AED',G:'#CBD5E1',H:'#059669',I:'#065F46',K:'#1D4ED8',L:'#047857',M:'#65A30D',N:'#6D28D9',P:'#1E40AF',Q:'#4338CA',R:'#B45309',S:'#EA580C',T:'#C2410C',V:'#4B5563',W:'#5B21B6',Y:'#1E3A8A'};
+  var cons=[];for(var i=0;i<mL;i++){var ct={};sv.forEach(function(s){var aa=s.seq[i]||'-';ct[aa]=(ct[aa]||0)+1;});cons.push(Math.max.apply(null,Object.values(ct))/sv.length);}
+  var html='<div style="overflow-x:auto;margin-bottom:6px"><div style="min-width:'+(120+mL*13)+'px">'
+    +'<div style="display:flex;margin-left:120px;margin-bottom:2px;align-items:flex-end">'
+    +cons.map(function(c){return '<div style="width:13px;height:'+Math.round(c*16)+'px;min-height:1px;background:'+(c>0.8?'var(--teal)':c>0.5?'var(--gold)':'var(--rose)')+';border-radius:1px 1px 0 0"></div>';}).join('')
+    +'</div><div class="msa-wrap">'
+    +sv.map(function(r){return '<div class="msa-row"><span class="msa-name" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'
+      +r.seq.slice(0,mL).split('').map(function(aa){return '<div class="msa-aa" style="background:'+(aaC[aa]||'#94A3B8')+'22;color:'+(aaC[aa]||'#94A3B8')+'">'+aa+'</div>';}).join('')
+      +(r.seq.length>mL?'<span style="font-size:9px;color:var(--txt3);margin:0 4px">+'+( r.seq.length-mL)+'</span>':'')
+      +'</div>';}).join('')
+    +'</div></div></div>'
+    +'<div style="font-size:10px;color:var(--txt3)">Conservation: <span style="color:var(--teal)">■</span> High &nbsp;<span style="color:var(--gold)">■</span> Medium &nbsp;<span style="color:var(--rose)">■</span> Low &nbsp;· '+sv.length+' '+chain+' sequences · first 120 positions</div>';
+  document.getElementById('msa-body').innerHTML=html;
+}
+function renderHeatmap(){
+  var rv=Object.values(res);if(rv.length<2)return;
+  var n=rv.length;
+  var mat=[];for(var i=0;i<n;i++){mat.push([]);for(var j=0;j<n;j++)mat[i].push(i===j?100:seqIdentity(rv[i].seq,rv[j].seq));}
+  function cc(v){var t=v/100;var rr=Math.round(240-t*140);var g=Math.round(248-t*40);var b=Math.round(255-t*140);return 'rgb('+rr+','+g+','+b+')';}
+  var html='<div style="overflow:auto;max-height:480px"><table class="tbl" style="table-layout:fixed"><thead><tr><th style="min-width:100px"></th>'
+    +rv.map(function(r){return '<th style="min-width:46px;font-size:8px;overflow:hidden">'+esc(r.name.slice(0,7))+'</th>';}).join('')+'</tr></thead><tbody>';
+  mat.forEach(function(row,i){
+    html+='<tr><td style="font-size:10px;font-weight:600;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;max-width:100px">'+esc(rv[i].name.slice(0,12))+'</td>';
+    row.forEach(function(v){html+='<td style="background:'+cc(v)+';text-align:center;font-family:var(--mono);font-size:9.5px;font-weight:600;padding:5px;color:'+(v>50?'#1A2332':'var(--txt3)')+'">'+v+'%</td>';});
+    html+='</tr>';
+  });
+  html+='</tbody></table></div><div style="font-size:10px;color:var(--txt3);margin-top:6px">Pairwise sequence identity · darker = more similar</div>';
+  document.getElementById('hm-body').innerHTML=html;
+}
+
+// ══════════════════════════
+// CLUSTER — PHYLOGENETIC / DENDROGRAM
+// ══════════════════════════
+function renderCluster(){
+  var cf = document.getElementById('cl-chain').value;
+  var all = Object.values(res);
+  var rv = cf === 'ALL' ? all : all.filter(function(r){ return r.chain === cf; });
+  var el = document.getElementById('cluster-body');
+  if(rv.length < 2){
+    el.innerHTML = '<div class="empty"><div class="empty-ico">🌳</div><div class="empty-title">Need ≥2 sequences for dendrogram</div><div class="empty-sub">Change chain filter or add more sequences</div></div>';
+    return;
+  }
+
+  var n = rv.length;
+
+  // Build pairwise distance matrix (0=identical, 100=completely different)
+  var dist = [];
+  for(var i=0;i<n;i++){
+    dist.push([]);
+    for(var j=0;j<n;j++){
+      dist[i].push(i===j ? 0 : 100 - seqIdentity(rv[i].seq, rv[j].seq));
+    }
+  }
+
+  // ── UPGMA clustering ─────────────────────────
+  // clusters: array of {members:[indices], height:number}
+  var clusters = rv.map(function(r,i){ return {members:[i], height:0, label:r.name.slice(0,16), chain:r.chain}; });
+  var cdist = dist.map(function(row){ return row.slice(); }); // copy
+
+  // Track merge history for dendrogram
+  var merges = []; // {left, right, height, newCluster}
+  var active = rv.map(function(_,i){ return i; }); // indices into clusters array
+
+  while(active.length > 1){
+    // Find minimum distance pair among active
+    var minD = Infinity, minI = -1, minJ = -1;
+    for(var a=0;a<active.length;a++){
+      for(var b=a+1;b<active.length;b++){
+        var ci=active[a], cj=active[b];
+        // average distance between member pairs
+        var sumD=0, cnt=0;
+        clusters[ci].members.forEach(function(mi){
+          clusters[cj].members.forEach(function(mj){
+            sumD += dist[mi][mj]; cnt++;
+          });
+        });
+        var avgD = sumD/cnt;
+        if(avgD < minD){ minD=avgD; minI=a; minJ=b; }
+      }
+    }
+    var ci=active[minI], cj=active[minJ];
+    var newCluster = {
+      members: clusters[ci].members.concat(clusters[cj].members),
+      height: minD/2,
+      left: ci, right: cj,
+      leftH: clusters[ci].height,
+      rightH: clusters[cj].height,
+      label: null,
+      chain: null
+    };
+    clusters.push(newCluster);
+    var newIdx = clusters.length-1;
+    // Remove ci, cj from active, add newIdx
+    active = active.filter(function(_,k){ return k!==minI && k!==minJ; });
+    active.push(newIdx);
+    merges.push({left:ci, right:cj, height:minD/2, idx:newIdx});
+  }
+
+  // ── SVG Dendrogram drawing ────────────────────
+  var W=680, H=Math.max(280, n*38+60);
+  var margin={top:30,right:160,bottom:30,left:20};
+  var plotW = W - margin.left - margin.right;
+  var plotH = H - margin.top - margin.bottom;
+
+  // Assign y positions to leaves (original sequences)
+  var leafY = {};
+  var leafSpacing = plotH / (n-1 || 1);
+  for(var i=0;i<n;i++) leafY[i] = margin.top + i * leafSpacing;
+
+  // Compute x positions (scaled by height)
+  var maxH = merges.length ? merges[merges.length-1].height : 1;
+  function xScale(h){ return margin.left + plotW * (1 - h/Math.max(maxH,1)); }
+
+  // For each cluster, compute center Y as mean of leaf Ys
+  function clusterY(ci){
+    var members = clusters[ci].members;
+    var sum = 0;
+    members.forEach(function(mi){ sum += leafY[mi]; });
+    return sum / members.length;
+  }
+
+  var chainCol = {VH:'#5B3FC0', VL:'#1560A8'};
+
+  var paths = '';
+  merges.forEach(function(m){
+    var lci=m.left, rci=m.right;
+    var ly=clusterY(lci), ry=clusterY(rci), my=clusterY(m.idx);
+    var lh=clusters[lci].height, rh=clusters[rci].height;
+    var mx=xScale(m.height);
+    var lx=xScale(lh), rx=xScale(rh);
+    // Horizontal lines to merge point, then vertical connector
+    paths += '<line x1="'+lx.toFixed(1)+'" y1="'+ly.toFixed(1)+'" x2="'+mx.toFixed(1)+'" y2="'+ly.toFixed(1)+'" stroke="#94A3B8" stroke-width="1.5"/>';
+    paths += '<line x1="'+rx.toFixed(1)+'" y1="'+ry.toFixed(1)+'" x2="'+mx.toFixed(1)+'" y2="'+ry.toFixed(1)+'" stroke="#94A3B8" stroke-width="1.5"/>';
+    paths += '<line x1="'+mx.toFixed(1)+'" y1="'+ly.toFixed(1)+'" x2="'+mx.toFixed(1)+'" y2="'+ry.toFixed(1)+'" stroke="#94A3B8" stroke-width="1.5"/>';
+    // Merge node dot
+    paths += '<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="3" fill="white" stroke="#94A3B8" stroke-width="1.5"/>';
+  });
+
+  // Leaf nodes and labels
+  var leaves = '';
+  for(var i=0;i<n;i++){
+    var r=rv[i];
+    var lx=xScale(0), ly=leafY[i];
+    var col=chainCol[r.chain]||'#888';
+    var glabel = r.gl && r.gl[0] ? r.gl[0].gene : '';
+    var identity = r.gl && r.gl[0] ? r.gl[0].identity : '';
+    leaves += '<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="6" fill="'+col+'" stroke="white" stroke-width="1.5"><title>'+esc(r.name)+'\n'+r.chain+' · '+glabel+' · '+identity+'% GL</title></circle>';
+    // Sequence name
+    leaves += '<text x="'+(lx+10).toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" font-family="JetBrains Mono,monospace" font-size="10" fill="#1A2332" font-weight="600">'+esc(r.name.slice(0,18))+'</text>';
+    // Germline label
+    if(glabel) leaves += '<text x="'+(lx+10).toFixed(1)+'" y="'+(ly+16).toFixed(1)+'" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#8898AA">'+glabel+' · '+identity+'%</text>';
+  }
+
+  // Distance scale
+  var scaleY = H - margin.bottom/2;
+  var scaleSteps = [0, 0.25, 0.5, 0.75, 1.0];
+  var scaleHtml = '';
+  scaleSteps.forEach(function(t){
+    var sx = margin.left + plotW * t;
+    var val = (maxH * (1-t)).toFixed(1);
+    scaleHtml += '<line x1="'+sx.toFixed(1)+'" y1="'+(scaleY-8)+'" x2="'+sx.toFixed(1)+'" y2="'+scaleY+'" stroke="#CBD5E1" stroke-width="1"/>';
+    scaleHtml += '<text x="'+sx.toFixed(1)+'" y="'+(scaleY+12)+'" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#8898AA">'+val+'</text>';
+  });
+  scaleHtml += '<line x1="'+margin.left+'" y1="'+scaleY+'" x2="'+(margin.left+plotW)+'" y2="'+scaleY+'" stroke="#CBD5E1" stroke-width="0.5"/>';
+  scaleHtml += '<text x="'+(margin.left+plotW/2)+'" y="'+(scaleY+24)+'" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#8898AA">Sequence distance (UPGMA)</text>';
+
+  el.innerHTML = '<div style="display:flex;gap:14px;margin-bottom:8px;font-size:11px;flex-wrap:wrap">'
+    +'<span style="display:flex;align-items:center;gap:5px"><span style="width:11px;height:11px;border-radius:50%;background:#5B3FC0;display:inline-block"></span>VH</span>'
+    +'<span style="display:flex;align-items:center;gap:5px"><span style="width:11px;height:11px;border-radius:50%;background:#1560A8;display:inline-block"></span>VL</span>'
+    +'<span style="color:var(--txt3);font-size:10px">UPGMA hierarchical clustering · distance = pairwise sequence dissimilarity · hover nodes for details</span></div>'
+    +'<div style="overflow-x:auto;border:1px solid var(--bdr);border-radius:9px;background:#fff">'
+    +'<svg width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg">'
+    +'<rect width="'+W+'" height="'+H+'" fill="#FAFBFC"/>'
+    // Grid lines
+    +'<line x1="'+margin.left+'" y1="'+margin.top+'" x2="'+margin.left+'" y2="'+(H-margin.bottom)+'" stroke="#E8EDF5" stroke-width="0.5"/>'
+    +paths+leaves+scaleHtml
+    +'</svg></div>'
+    +'<div style="font-size:10px;color:var(--txt3);margin-top:7px">Phylogenetic dendrogram built with UPGMA algorithm from pairwise sequence identity. Left = more similar, right = root. Use chain filter above to compare VH or VL separately.</div>';
+}
+
+// ══════════════════════════
+// NUMBERING
+// ══════════════════════════
+function renderNumbering(){
+  var rv=Object.values(res).filter(function(r){return numCF==='ALL'||r.chain===numCF;});
+  var el=document.getElementById('num-body');
+  if(!rv.length){el.innerHTML='<div class="empty"><div class="empty-title">No sequences match this filter</div></div>';return;}
+  var def=SCH[numSch]||SCH.kabat;
+  var vh=rv.filter(function(r){return r.chain==='VH';});
+  var vl=rv.filter(function(r){return r.chain==='VL';});
+
+  function buildBlock(sv,chain){
+    if(!sv.length)return'';
+    var regions=def[chain]||{};
+    var rkeys=Object.keys(regions);
+    var mL=Math.min(Math.max.apply(null,sv.map(function(s){return s.seq.length;})),130);
+
+    function cdrClass(i){
+      for(var k=0;k<rkeys.length;k++){var r2=regions[rkeys[k]];if(i>=r2[0]-1&&i<r2[1])return rkeys[k];}
+      return'fr';
+    }
+
+    var html='<div style="margin-bottom:1.25rem">'
+      +'<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3);margin-bottom:6px">'+chain+' sequences — '+numSch.toUpperCase()+' numbering</div>'
+      +'<div class="num-wrap">';
+
+    // Position number header
+    html+='<div class="num-row" style="background:var(--bg2);border-bottom:2px solid var(--bdr)">'
+      +'<div class="num-name hdr">Position</div>';
+    for(var i=0;i<mL;i++){
+      var pos=i+1;var cls=cdrClass(i);var isCDR=cls!=='fr';
+      var bg=isCDR?CDR_COLORS[cls]:'';var tc=isCDR?CDR_TEXT[cls]:'var(--txt3)';
+      html+='<div style="width:17px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:7px;font-weight:700;background:'+bg+';color:'+tc+'">'+(pos%10===0||pos===1?pos:'')+'</div>';
+    }
+    html+='</div>';
+
+    // CDR region labels
+    html+='<div class="num-row" style="background:var(--bg2)">'
+      +'<div class="num-name hdr">CDR regions</div>';
+    var midpoints={};
+    rkeys.forEach(function(k){var r2=regions[k];midpoints[Math.floor((r2[0]+r2[1])/2)-1]=k;});
+    for(var i=0;i<mL;i++){
+      var cls=cdrClass(i);var isCDR=cls!=='fr';
+      var bg=isCDR?CDR_COLORS[cls]:'';var tc=isCDR?CDR_TEXT[cls]:'transparent';
+      html+='<div style="width:17px;height:16px;display:inline-flex;align-items:center;justify-content:center;background:'+bg+';font-size:6px;font-weight:800;color:'+tc+'">'+(midpoints[i]||'')+'</div>';
+    }
+    html+='</div>';
+
+    // Sequence rows
+    sv.forEach(function(r){
+      html+='<div class="num-row"><div class="num-name seqname" title="'+esc(r.name)+'">'+esc(r.name.slice(0,16))+'</div>';
+      for(var i=0;i<mL;i++){
+        var aa=r.seq[i]||'–';var cls=cdrClass(i);var isCDR=cls!=='fr';
+        var bg=isCDR?CDR_COLORS[cls]:'';var tc=isCDR?CDR_TEXT[cls]:'var(--txt2)';
+        html+='<div style="width:17px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:'+(isCDR?'700':'400')+';background:'+bg+';color:'+(aa==='–'?'var(--bdr2)':tc)+'" title="'+aa+(i+1)+'">'+aa+'</div>';
+      }
+      html+='</div>';
+    });
+
+    html+='</div>';
+    html+='<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:var(--txt3)">'
+      +rkeys.map(function(k){return '<span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;background:'+CDR_COLORS[k]+';border:1px solid '+CDR_TEXT[k]+';border-radius:2px;display:inline-block"></span><span style="color:'+CDR_TEXT[k]+';font-weight:700">'+k+'</span></span>';}).join('')
+      +'<span>· Scroll right for full sequence · CDR columns colored</span></div>';
+    html+='</div>';
+    return html;
+  }
+
+  var html='<div class="ibox teal" style="margin-bottom:1rem">Scheme: <strong>'+numSch.toUpperCase()+'</strong> · All sequences stacked for direct comparison · CDR positions highlighted · toggle scheme in card header</div>';
+  html+=buildBlock(vh,'VH');
+  html+=buildBlock(vl,'VL');
+  el.innerHTML=html;
+}
+
+// ══════════════════════════
+// REPORT
+// ══════════════════════════
+function renderReport(){
+  var rv=Object.values(res);if(!rv.length)return;
+  var vh=rv.filter(function(r){return r.chain==='VH';});
+  var vl=rv.filter(function(r){return r.chain==='VL';});
+  var hi=rv.reduce(function(s,r){return s+r.ptms.filter(function(p){return p.risk==='high';}).length;},0);
+  var human=rv.filter(function(r){return r.species.species==='Human';}).length;
+  var avgMW=(rv.reduce(function(s,r){return s+parseFloat(r.props.mw);},0)/rv.length).toFixed(1);
+  var avgGL=(rv.reduce(function(s,r){return s+(r.gl[0]?r.gl[0].identity:0);},0)/rv.length).toFixed(1);
+  var html='<div style="background:linear-gradient(135deg,var(--tealL),var(--skyL));border:1px solid #A8D8CF;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:12px">'
+    +'<div class="logo-mark" style="width:40px;height:40px;font-size:17px;flex-shrink:0">Ab</div>'
+    +'<div><div style="font-size:17px;font-weight:700;color:var(--txt)">AbToolbox Pro — Analysis Report</div>'
+    +'<div style="font-size:11px;color:var(--txt2)">© 2025 Neeraj Kohli · Generated: '+new Date().toLocaleString()+'</div></div></div>';
+  html+='<div class="mrow"><div class="mcard mt"><div class="mlbl">Total sequences</div><div class="mval">'+rv.length+'</div><div class="msub">'+vh.length+' VH · '+vl.length+' VL</div></div>'
+    +'<div class="mcard ms"><div class="mlbl">Human</div><div class="mval">'+human+'</div><div class="msub">'+(human/rv.length*100).toFixed(0)+'% of panel</div></div>'
+    +'<div class="mcard mr"><div class="mlbl">High PTM risks</div><div class="mval">'+hi+'</div></div>'
+    +'<div class="mcard mg"><div class="mlbl">Avg MW</div><div class="mval">'+avgMW+'<span class="munit"> kDa</span></div></div>'
+    +'<div class="mcard mp"><div class="mlbl">Avg GL identity</div><div class="mval">'+avgGL+'<span class="munit">%</span></div></div></div>';
+  html+='<div class="card"><div class="card-hd"><div class="card-title">Per-sequence summary table</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Chain</th><th>Length</th><th>Top Germline</th><th>GL%</th><th>Species</th><th>CDR3</th><th>High PTMs</th><th>MW</th><th>pI</th></tr></thead><tbody>';
+  rv.forEach(function(r){
+    var cdr3k=r.chain==='VH'?'H3':'L3';var cdr3=r.cdrs[cdr3k];var hp=r.ptms.filter(function(p){return p.risk==='high';}).length;
+    html+='<tr><td style="font-weight:600">'+esc(r.name)+'</td><td><span class="ch-chip '+r.chain+'">'+r.chain+'</span></td><td style="font-family:var(--mono)">'+r.seq.length+'</td>'
+      +'<td style="font-family:var(--mono);font-weight:700;color:var(--teal)">'+(r.gl[0]?r.gl[0].gene:'—')+'</td>'
+      +'<td style="font-family:var(--mono)">'+(r.gl[0]?r.gl[0].identity:0)+'%</td>'
+      +'<td><span class="bdg '+r.species.species.toLowerCase()+'">'+r.species.species+'</span></td>'
+      +'<td style="font-family:var(--mono);font-weight:600">'+(cdr3?cdr3.seq:'—')+' ('+(cdr3?cdr3.seq.length:0)+'aa)</td>'
+      +'<td style="font-family:var(--mono);color:'+(hp>2?'var(--rose)':'var(--grn)')+'">'+hp+'</td>'
+      +'<td style="font-family:var(--mono)">'+r.props.mw+'</td><td style="font-family:var(--mono)">'+r.props.pi+'</td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  html+='<div class="two-col">'
+    +(hi>0?'<div class="ibox rose"><strong>⚠ PTM Alert:</strong> '+hi+' high-risk sites. Check deamidation (NS/NT) and isomerization (DG/DT) motifs, especially in CDRs.</div>':'<div class="ibox teal">✓ No high-risk PTM hotspots detected across the panel.</div>')
+    +'<div class="ibox sky"><strong>🌱 Germline:</strong> Avg identity '+avgGL+'%. '+(human===rv.length?'All sequences classified as human.':human+'/'+rv.length+' human sequences.')+' Check germline tab for residue-level detail.</div>'
+    +'</div>';
+  document.getElementById('report-body').innerHTML=html;
+}
+
+// ══════════════════════════
+// EXPORT
+// ══════════════════════════
+
+// ══════════════════════════
+// NAV + NOTIFY
+// ══════════════════════════
+function renderHomologyExport(){
+  var rv = Object.values(res);
+  var vh = rv.filter(function(r){ return r.chain==='VH'; });
+  var vl = rv.filter(function(r){ return r.chain==='VL'; });
+
+  // Update seq summary card
+  var sumEl = document.getElementById('hm-seq-summary');
+  if(sumEl){
+    var n = rv.length;
+    sumEl.innerHTML = n > 0
+      ? '<div class="ibox teal">'+n+' sequences loaded: <strong>'+vh.length+' VH</strong> · <strong>'+vl.length+' VL</strong>. Select a VH+VL pair below and copy the FASTA for submission to a modelling server.</div>'
+      : '<div class="ibox gold">No sequences analyzed yet. Run analysis first, then return here to export for modelling.</div>';
+  }
+
+  var el = document.getElementById('hm-fasta-export');
+  if(!rv.length){ el.innerHTML='<div class="empty" style="padding:1rem"><div class="empty-title">Run analysis first</div></div>'; return; }
+
+  var html = '';
+  // For each VH, find best VL partner and generate FASTA blocks
+  if(vh.length && vl.length){
+    html += '<div style="margin-bottom:10px;font-size:11px;color:var(--txt2)">Select a VH+VL pair to export. For servers that need a single chain (SWISS-MODEL), use the <strong>Fv fusion</strong> format with a Gly-Ser linker. For AlphaFold / ABodyBuilder2, use separate chains.</div>';
+    vh.forEach(function(h){
+      vl.forEach(function(l){
+        var fastaChains = '>'+esc(h.name)+'|VH
+'+h.seq+'
+>'+esc(l.name)+'|VL
+'+l.seq;
+        var fastaFused = '>'+esc(h.name)+'_'+esc(l.name)+'_Fv_fusion
+'+h.seq+'GGGGSGGGGS'+l.seq;
+        html += '<div style="background:var(--bg2);border:1px solid var(--bdr);border-radius:9px;padding:12px;margin-bottom:10px">'
+          +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">'
+          +'<span class="ch-chip VH">VH</span><span style="font-weight:700">'+esc(h.name)+'</span>'
+          +'<span style="color:var(--txt3)">+</span>'
+          +'<span class="ch-chip VL">VL</span><span style="font-weight:700">'+esc(l.name)+'</span>'
+          +'</div>'
+          +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+          +'<div style="flex:1;min-width:260px">'
+          +'<div style="font-size:10px;font-weight:700;color:var(--sky);margin-bottom:4px">Separate chains (AlphaFold / ABodyBuilder2)</div>'
+          +'<textarea readonly style="width:100%;font-family:var(--mono);font-size:9.5px;background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:7px;resize:none;height:80px;color:var(--txt);line-height:1.6">'+fastaChains+'</textarea>'
+          +'<button onclick="copyText(this,''+fastaChains.replace(/
+/g,'\n').replace(/'/g,"\'")+'')" style="margin-top:4px;padding:4px 10px;background:var(--sky);color:white;border:none;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;font-family:var(--sans)">Copy</button>'
+          +'</div>'
+          +'<div style="flex:1;min-width:260px">'
+          +'<div style="font-size:10px;font-weight:700;color:var(--teal);margin-bottom:4px">Fv fusion (SWISS-MODEL · Gly-Ser linker)</div>'
+          +'<textarea readonly style="width:100%;font-family:var(--mono);font-size:9.5px;background:#fff;border:1px solid var(--bdr);border-radius:6px;padding:7px;resize:none;height:80px;color:var(--txt);line-height:1.6">'+fastaFused+'</textarea>'
+          +'<button onclick="copyText(this,''+fastaFused.replace(/
+/g,'\n').replace(/'/g,"\'")+'')" style="margin-top:4px;padding:4px 10px;background:var(--teal);color:white;border:none;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;font-family:var(--sans)">Copy</button>'
+          +'</div>'
+          +'</div>'
+          +'</div>';
+      });
+    });
+  } else {
+    html = '<div class="ibox gold">Load both VH and VL sequences to generate FASTA for modelling.</div>';
+  }
+  el.innerHTML = html;
+}
+
+
+
+function loadEx(key){
+  var data=EXAMPLES[key];if(!data)return;
+  seqs=[];sid=0;
+  var filtered=data.filter(function(d){return mode==='BOTH'||!mode||d.ch===mode;});
+  if(!filtered.length){notify('No '+mode+' sequences in this example');return;}
+  for(var i=0;i<filtered.length;i++)addSeq(filtered[i].ch,filtered[i].name,filtered[i].seq);
+  notify('Loaded '+filtered.length+' sequences');
+}
+function doExport(){
+  var rv=Object.values(res);
+  if(!rv.length){notify('Run analysis first');return;}
+  var rows=[['Name','Chain','Length','MW_kDa','pI','GRAVY','Instability','Top_Germline','Germline_pct','Species','CDR1','CDR2','CDR3','High_PTMs','Med_PTMs']];
+  rv.forEach(function(r){
+    var cv=Object.values(r.cdrs).map(function(x){return x.seq||'';});
+    rows.push([r.name,r.chain,r.seq.length,r.props.mw,r.props.pi,r.props.gravy,r.props.instab,
+      (r.gl[0]?r.gl[0].gene:''),(r.gl[0]?r.gl[0].identity:0),r.species.species].concat(cv.slice(0,3)).concat([
+      r.ptms.filter(function(p){return p.risk==='high';}).length,
+      r.ptms.filter(function(p){return p.risk==='medium';}).length]));
+  });
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([rows.map(function(r){return r.join('	');}).join('
+')],{type:'text/tab-separated-values'}));
+  a.download='abtoolbox_nkohli.tsv';a.click();
+  notify('Exported TSV');
+}
+</script>
+</body>
+</html>
